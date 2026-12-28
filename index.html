@@ -363,6 +363,17 @@ header h1{background:linear-gradient(90deg,#fff,var(--acc2));-webkit-background-
 #chbtn{position:relative}
 #chbtn.unread::after{content:"";position:absolute;top:1px;right:2px;width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc)}
 .dmhint{padding:4px 10px 6px;font-size:12.5px;color:var(--dim);text-transform:none}
+#frBox{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.75);display:grid;place-items:center}
+#frBox[hidden]{display:none}
+#frCard{width:min(420px,92vw);max-height:80vh;overflow-y:auto;background:#000;color:#eceeff;border:1px solid #2a2d45;border-radius:16px;padding:16px}
+#frCard h4{margin:14px 0 6px}
+.frRow{display:flex;gap:8px;align-items:center;margin:6px 0}.frRow>span{flex:1}
+#frCard button,#frBtn,#grpBtn{background:#14162a;color:#eceeff;border:1px solid #2a2d45;border-radius:10px;padding:6px 12px;cursor:pointer}
+#frCard input[type=text]{width:100%;background:#000;color:#eceeff;border:1px solid #2a2d45;border-radius:10px;padding:8px}
+#frBtn[hidden],#grpBtn[hidden]{display:none}
+.field{width:110px;height:110px;margin:16px auto;border-radius:50%;border:2px solid #8ea2ff;box-shadow:0 0 30px #5b6cff,inset 0 0 30px #5b6cff;animation:field 1.6s ease-in-out infinite}
+@keyframes field{50%{transform:scale(1.15);opacity:.5}}
+@media(prefers-reduced-motion:reduce){.field{animation:none}}
 #dmBtn{padding:10px 18px;border-radius:12px;background:linear-gradient(135deg,var(--acc),var(--acc2));transition:transform .25s var(--spring)}
 #dmBtn:active{transform:scale(.94)}
 #callBtn{background:none;color:var(--dim);padding:4px 6px;border-radius:8px;line-height:1;transition:color .25s,transform .3s var(--spring)}
@@ -768,7 +779,7 @@ if('serviceWorker' in navigator){
 <div class="app">
   <header>
     <div class="brand"><button id="chbtn" type="button" aria-label="show channels"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><span id="chName"></span></div>
-    <span id="status"><i class="dot"></i><b id="statusTxt" style="font-weight:400">connecting</b><button id="callBtn" type="button" aria-label="call" title="call" hidden></button><button id="annBtn" type="button" aria-label="announcements" title="announcements"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></button><button id="mem" type="button" hidden>manage</button><button id="sbtn" type="button" hidden aria-label="show who is online">online <b id="scount">0</b></button></span>
+    <span id="status"><i class="dot"></i><b id="statusTxt" style="font-weight:400">connecting</b><button id="callBtn" type="button" aria-label="call" title="call" hidden></button><button id="grpBtn" type="button" hidden>group</button><button id="annBtn" type="button" aria-label="announcements" title="announcements"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg></button><button id="mem" type="button" hidden>manage</button><button id="sbtn" type="button" hidden aria-label="show who is online">online <b id="scount">0</b></button></span>
   </header>
   <main id="feed" aria-live="polite"><div class="empty" id="empty">quiet out here.<br>say something first.</div></main>
   <div id="typing" aria-live="polite"><span class="dots"><i></i><i></i><i></i></span><span id="typingTxt"></span></div>
@@ -813,6 +824,7 @@ if('serviceWorker' in navigator){
     <span class="rk" id="profRank" hidden></span>
     <p id="profLine"></p>
     <button id="dmBtn" type="button" hidden>send a message</button>
+    <button id="frBtn" type="button" hidden>add friend</button>
     <button id="editBtn" type="button" class="ghost" hidden>edit profile</button>
     <p class="pst" id="profStatusTxt" hidden></p>
     <div class="pbox" id="bioBox"><h5>about</h5><p id="profBio"></p></div>
@@ -1125,7 +1137,7 @@ window.ZC={
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,limit,getFirestore,collection,addDoc,query,orderBy,limitToLast,onSnapshot,serverTimestamp,doc,getDoc,setDoc,updateDoc,deleteDoc,deleteField,Timestamp,where,getDocs,writeBatch,increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,limit,getFirestore,collection,addDoc,query,orderBy,limitToLast,onSnapshot,serverTimestamp,doc,getDoc,setDoc,updateDoc,deleteDoc,deleteField,Timestamp,where,getDocs,writeBatch,increment,arrayUnion,arrayRemove} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ====== Firebase web config ====== */
 const firebaseConfig = {
@@ -1161,7 +1173,11 @@ const MSG_DAYS=7;
 let DMID=null,DMPEER="",convs={};
 /* HOME = in the direct messages section with no conversation open. lastDm = where the dm button takes you back to */
 let HOME=false,lastDm="";
-const roomCol=sub=>DMID?collection(db,"dms",DMID,sub):collection(db,"rooms",ROOM,sub);
+const isGroup=id=>!!id&&id.startsWith('g:');
+const convRef=id=>isGroup(id)?doc(db,"groups",id.slice(2)):doc(db,"dms",id);
+/* mark a conversation as just spoken in, in the same batch as the message */
+const convStamp=(b,id,peer)=>isGroup(id)?b.update(convRef(id),{lastTs:serverTimestamp(),lastFrom:uid}):b.set(convRef(id),{members:[uid,peer].sort(),lastTs:serverTimestamp(),lastFrom:uid});
+const roomCol=sub=>DMID?collection(db,convRef(DMID).path,sub):collection(db,"rooms",ROOM,sub);
 
 /* ====== Last.fm ======
    Paste your API key (NOT the shared secret) between the quotes. Free: https://www.last.fm/api/account/create
@@ -1402,6 +1418,25 @@ function listen(){
       renderChans();
     },e=>{console.error(e);showNote("direct messages need the new rules. publish them.")}));
   }
+  subs.push(onSnapshot(query(collection(db,"friends"),where("members","array-contains",uid)),sn=>{
+    friends={};sn.forEach(d=>{const x=d.data(),p=(x.members||[]).find(m=>m!==uid);if(p)friends[p]={id:d.id,status:x.status,from:x.from}});
+    renderChans();paintFriendBtn();paintFr();
+  },e=>{console.error(e);showNote("friends need the new rules. publish them.")}));
+  {
+    let init=true;
+    subs.push(onSnapshot(query(collection(db,"groups"),where("members","array-contains",uid)),sn=>{
+      const first=init;init=false;
+      sn.docChanges().forEach(c=>{
+        const id='g:'+c.doc.id;
+        if(c.type==="removed"){delete convs[id];if(lastDm===id)lastDm="";if(DMID===id){closeFr();openChannel(ROOM)}return}
+        const x=c.doc.data({serverTimestamps:"estimate"}),ts=x.lastTs&&x.lastTs.toMillis?x.lastTs.toMillis():Date.now(),had=convs[id];
+        convs[id]={group:true,name:x.name,owner:x.owner,members:x.members||[],ts,from:x.lastFrom||""};
+        if(DMID===id){if(!document.hidden)dmSeen(id)}
+        else if(!first&&ts>bootAt()&&x.lastFrom!==uid&&ts>(had?had.ts:0))dmPing(id,x.lastFrom);
+      });
+      renderChans();paintComposer();paintFr();
+    },e=>{console.error(e);showNote("group chats need the new rules. publish them.")}));
+  }
   subs.push(onSnapshot(callDoc(uid),onCallDoc,e=>{console.error(e);showNote("dm calls need the new rules. publish them.")}));
   subRoom();renderChans();paintComposer();
   unsub=()=>{subs.forEach(f=>f());roomOff()};
@@ -1454,7 +1489,7 @@ function subRoom(){
   },e=>{console.error(e);setLive(false,"offline");showNote("Can't read messages. Check your Firestore rules.")}));
 }
 
-function stop(){if(unsub)unsub();unsub=null;roomOff();DMID=null;DMPEER="";HOME=false;lastDm="";convs={};document.body.classList.remove('dm','dmhome');$('chName').textContent='';leaveVoice();vcRoster={};ready=false;ranks={};userRank={};userName={};userPhoto={};userBio={};userDeco={};banners={};extraQuests={};hub='';$('hub').hidden=true;wallet=null;walletOk=false;userStatus={};userStText={};userJoined={};pres={};typers={};nextAt=0;stopBeat();renderTyping();closePanel();closeProf();closePage();clearReply();side.classList.remove('open');sbody.textContent='';lastSig='';$('mem').hidden=true;feed.innerHTML=EMPTY;pinned=true;lastTop=0;userFm={};newest=0;clearAlerts();stopMods();endCall(true);$('callBtn').hidden=true}
+function stop(){if(unsub)unsub();unsub=null;roomOff();DMID=null;DMPEER="";HOME=false;lastDm="";convs={};friends={};closeFr();document.body.classList.remove('dm','dmhome');$('chName').textContent='';leaveVoice();vcRoster={};ready=false;ranks={};userRank={};userName={};userPhoto={};userBio={};userDeco={};banners={};extraQuests={};hub='';$('hub').hidden=true;wallet=null;walletOk=false;userStatus={};userStText={};userJoined={};pres={};typers={};nextAt=0;stopBeat();renderTyping();closePanel();closeProf();closePage();clearReply();side.classList.remove('open');sbody.textContent='';lastSig='';$('mem').hidden=true;feed.innerHTML=EMPTY;pinned=true;lastTop=0;userFm={};newest=0;clearAlerts();stopMods();endCall(true);$('callBtn').hidden=true}
 
 const hue=s=>{let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))%360;return h};
 let userFm={},ranks={},userRank={},userName={},userPhoto={},typers={},userBio={},userLb={},userDeco={},userPlate={},userStatus={},userStText={},userJoined={},pres={};
@@ -1905,7 +1940,7 @@ function paintProf(){
   $('joinBox').hidden=!j;if(j)$('profJoined').textContent=new Date(j).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
   paintFm(id,st);
   paintMod(id);
-  $('dmBtn').hidden=mine||!userName[id];
+  $('dmBtn').hidden=mine||!userName[id];paintFriendBtn();
   $('editBtn').hidden=!mine;$('giveBox').hidden=!isOwner(uid);
 }
 function paintMod(id){
@@ -2350,7 +2385,7 @@ $('pollGo').onclick=async()=>{
   if(Date.now()<nextAt)return showNote("slow down a moment.");
   const dm=DMID,peer=DMPEER,col=roomCol("messages"),b=writeBatch(db),cd=cooldownFor();
   const data={text,poll,votes:{},name:name||"anon",uid,ts:serverTimestamp()};
-  if(dm){b.set(doc(col),data);b.set(doc(db,"dms",dm),{members:[uid,peer].sort(),lastTs:serverTimestamp(),lastFrom:uid})}
+  if(dm){b.set(doc(col),data);convStamp(b,dm,peer)}
   const room=ROOM;
   if(cd>0){nextAt=Date.now()+cd*1000;tickCd()}
   $('pollBar').hidden=true;pinned=true;
@@ -2398,7 +2433,7 @@ $('composer').addEventListener('submit',async e=>{
     if(dm){   /* a dm message and the conversation's "last message" stamp are written together, so the other person's list updates */
       const b=writeBatch(db);
       b.set(doc(col),payload);
-      b.set(doc(db,"dms",dm),{members:[uid,peer].sort(),lastTs:serverTimestamp(),lastFrom:uid});
+      convStamp(b,dm,peer);
       await b.commit();
     }else await postRoom(doc(col),ROOMID,payload);
   }catch(err){console.error(err);showNote("Message failed to send. Check your Firestore rules.");nextAt=0;
@@ -2427,6 +2462,109 @@ function openChannel(id){
   if(unsub)subRoom();
   renderChans();paintComposer();
 }
+/* ---- friends (friends/{pair}) and group chats (groups/{id}, up to GROUP_MAX people) ---- */
+const GROUP_MAX=10;
+let friends={},frView='';
+const frBox=document.createElement('div');frBox.id='frBox';frBox.hidden=true;frBox.innerHTML='<div id="frCard"></div>';document.body.append(frBox);
+const convTitle=()=>isGroup(DMID)?((convs[DMID]||{}).name||'group chat'):'@'+(userName[DMPEER]||'them');
+const frRun=p=>p.catch(e=>{console.error(e);showNote("that didn't work ("+(e.code||e.message)+"). check the rules.")});
+const askFriend=p=>frRun(setDoc(doc(db,"friends",pairId(uid,p)),{members:[uid,p].sort(),from:uid,status:'pending',ts:serverTimestamp()}));
+const acceptFriend=p=>frRun(updateDoc(doc(db,"friends",friends[p].id),{status:'accepted',ts:serverTimestamp()}));
+const dropFriend=p=>frRun(deleteDoc(doc(db,"friends",friends[p].id)));
+function closeFr(){stopField();frView='';frBox.hidden=true}
+function openFr(view='friends'){$('chans').classList.remove('open');frView=view;frBox.hidden=false;frBox.firstChild.textContent='';paintFr()}
+function paintFriendBtn(){
+  const b=$('frBtn'),id=profId,f=friends[id];
+  b.hidden=!id||id===uid||!userName[id];
+  b.textContent=!f?'add friend':f.status==='accepted'?'remove friend':f.from===uid?'cancel request':'accept friend';
+  b.onclick=()=>!f?askFriend(id):f.status==='pending'&&f.from!==uid?acceptFriend(id):dropFriend(id);
+}
+function paintFr(){
+  if(!frView)return;
+  const card=frBox.firstChild;
+  /* keep what's typed and ticked when a live update repaints */
+  const typed=(card.querySelector('input[type=text]')||{}).value||'',ticked=new Set([...card.querySelectorAll('input:checked')].map(i=>i.value));
+  card.textContent='';
+  const el=(tag,text,parent=card)=>{const e=document.createElement(tag);if(text)e.textContent=text;parent.append(e);return e};
+  const btn=(text,fn,parent=card)=>{const b=el('button',text,parent);b.type='button';b.onclick=fn;return b};
+  const row=(id,...acts)=>{const r=el('div');r.className='frRow';el('span',userName[id]||'unknown',r);acts.forEach(([t,f])=>btn(t,f,r));return r};
+  btn('close',closeFr);
+  if(frView==='field'){
+    el('div').className='field';
+    el('p',fieldMsg);
+    fieldHits.forEach(p=>{const f=friends[p];row(p,...(!f?[['add',()=>askFriend(p)]]:f.status==='pending'&&f.from!==uid?[['accept',()=>acceptFriend(p)]]:[]));if(f)el('small',f.status==='accepted'?'already friends':f.from===uid?'request sent':'wants to add you')});
+    return;
+  }
+  const mine=Object.keys(friends).filter(p=>friends[p].status==='accepted');
+  if(frView==='friends'){
+    const inc=Object.keys(friends).filter(p=>friends[p].status==='pending'&&friends[p].from!==uid);
+    const out=Object.keys(friends).filter(p=>friends[p].status==='pending'&&friends[p].from===uid);
+    if(inc.length){el('h4','requests');inc.forEach(p=>row(p,['accept',()=>acceptFriend(p)],['decline',()=>dropFriend(p)]))}
+    if(out.length){el('h4','sent');out.forEach(p=>row(p,['cancel',()=>dropFriend(p)]))}
+    btn('open forcefield (find people nearby)',startField);
+    el('h4','friends');
+    if(!mine.length)el('p',"no friends yet. open someone's profile and press \"add friend\".");
+    mine.forEach(p=>row(p,['message',()=>openDm(p)],['remove',()=>{if(confirm('remove this friend?'))dropFriend(p)}]));
+    el('h4','new group chat');
+    const nm=el('input');nm.type='text';nm.maxLength=40;nm.placeholder='group name';nm.value=typed;
+    mine.forEach(p=>{const l=el('label');l.className='frRow';const c=el('input','',l);c.type='checkbox';c.value=p;c.checked=ticked.has(p);el('span',userName[p]||'unknown',l)});
+    btn('create group',async e=>{
+      const name=nm.value.trim(),picks=[...card.querySelectorAll('input:checked')].map(i=>i.value);
+      if(!name||!picks.length)return showNote('give it a name and pick at least one friend.');
+      if(picks.length>=GROUP_MAX)return showNote('a group holds '+GROUP_MAX+' people at most.');
+      e.target.disabled=true;
+      const ref=doc(collection(db,"groups"));
+      await frRun((async()=>{
+        await setDoc(ref,{name,owner:uid,members:[uid],lastTs:serverTimestamp(),lastFrom:uid});
+        for(const p of picks)await updateDoc(ref,{members:arrayUnion(p)});   /* one at a time: the rules check each friendship */
+        openConv('g:'+ref.id,'');
+      })());
+    });
+    return;
+  }
+  const g=convs[DMID];if(!g||!g.group)return closeFr();
+  const ref=convRef(DMID),boss=g.owner===uid;
+  el('h4',g.name);
+  g.members.forEach(p=>row(p,...(boss&&p!==uid?[['remove',()=>frRun(updateDoc(ref,{members:arrayRemove(p)}))]]:[])));
+  const add=mine.filter(p=>!g.members.includes(p));
+  if(add.length&&g.members.length<GROUP_MAX){el('h4','add a friend');add.forEach(p=>row(p,['add',()=>frRun(updateDoc(ref,{members:arrayUnion(p)}))]))}
+  el('h4','');
+  btn(boss?'delete group':'leave group',()=>{if(!confirm(boss?'delete this group for everyone?':'leave this group?'))return;closeFr();frRun(boss?deleteDoc(ref):updateDoc(ref,{members:arrayRemove(uid)}))});
+}
+/* forcefield: while open, nearby/{uid} holds a rough grid square (about 100 m), never exact coordinates.
+   It only finds others whose forcefield is open too, and turns off after 2 minutes or when the tab is hidden. */
+let fieldOff=null,fieldHits=[],fieldMsg='',fieldRun=0;
+function stopField(){
+  fieldRun++;fieldHits=[];
+  if(fieldOff){const f=fieldOff;fieldOff=null;f()}
+}
+function startField(){
+  if(!confirm('open your forcefield? people nearby with theirs open will see your username. your rough area is saved until you close it.'))return;
+  stopField();const run=fieldRun;
+  fieldMsg='finding you...';openFr('field');
+  const fail=t=>{if(run!==fieldRun)return;fieldMsg=t;paintFr()};
+  if(!navigator.geolocation)return fail("this browser can't share a location.");
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    if(run!==fieldRun)return;
+    const la=Math.round(pos.coords.latitude*1000),lo=Math.round(pos.coords.longitude*1000),near=[];
+    for(const a of[-1,0,1])for(const b of[-1,0,1])near.push((la+a)+'_'+(lo+b));
+    const mine=doc(db,"nearby",uid);
+    try{
+      await setDoc(mine,{cell:la+'_'+lo,near,ts:serverTimestamp()});
+      if(run!==fieldRun)return deleteDoc(mine);
+      const un=onSnapshot(query(collection(db,"nearby"),where("cell","in",near)),sn=>{
+        fieldHits=sn.docs.filter(d=>d.id!==uid&&nowS()-((d.data({serverTimestamps:"estimate"}).ts)?.toMillis()||0)<150000).map(d=>d.id);
+        fieldMsg=fieldHits.length?'found someone:':'searching... ask them to open their forcefield too.';paintFr();
+      },e=>{console.error(e);fail("forcefield needs the new rules. publish them.")});
+      const t=setTimeout(()=>{stopField();fieldMsg='forcefield closed. go back and open it again.';paintFr()},120000);
+      fieldOff=()=>{un();clearTimeout(t);deleteDoc(mine).catch(e=>console.error(e))};
+    }catch(e){console.error(e);fail("forcefield needs the new rules. publish them.")}
+  },()=>fail("couldn't get your location. allow it and try again."),{enableHighAccuracy:true,timeout:15000,maximumAge:30000});
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&frView==='field')closeFr()});
+$('grpBtn').onclick=()=>openFr('group');
+frBox.addEventListener('click',e=>{if(e.target===frBox)closeFr()});
+
 /* ---- direct messages: dms/{pair} says who is in the chat and who spoke last; messages and typing live under it ---- */
 const pairId=(a,b)=>[a,b].sort().join('_');
 const seenKey=()=>'zchat_dmseen_'+uid;
@@ -2435,11 +2573,13 @@ function dmSeen(id){try{const m=seenMap();m[id]=nowS();localStorage.setItem(seen
 const dmUnread=(id,sm)=>{const c=convs[id];return !!c&&c.from!==uid&&c.ts>((sm||seenMap())[id]||0)};
 function openDm(peer){
   if(!uid||!peer||peer===uid)return;
-  closeHub();
+  openConv(pairId(uid,peer),peer);
+}
+function openConv(id,peer){
+  closeHub();closeFr();
   $('chans').classList.remove('open');side.classList.remove('open');closePanel();
-  const id=pairId(uid,peer);
   if(DMID===id)return;
-  stopTyping();clearImg();$('pollBar').hidden=true;DMID=id;DMPEER=peer;HOME=false;lastDm=peer;
+  stopTyping();clearImg();$('pollBar').hidden=true;DMID=id;DMPEER=peer;HOME=false;lastDm=peer||id;
   roomOff();ready=false;newest=0;typers={};clearReply();
   feed.innerHTML=EMPTY;pinned=true;lastTop=0;renderTyping();
   dmSeen(id);
@@ -2447,14 +2587,14 @@ function openDm(peer){
   renderChans();paintComposer();
 }
 function dmPing(id,peer){   /* someone wrote to you in a dm you don't have open */
-  const who=userName[peer]||'someone',away=document.hidden||!document.hasFocus(),go=()=>{$('toast').hidden=true;closePage();openDm(peer)};
+  const who=userName[peer]||'someone',away=document.hidden||!document.hasFocus(),go=()=>{$('toast').hidden=true;closePage();isGroup(id)?openConv(id,''):openDm(peer)};
   if(away){document.title='('+(++unread)+') '+baseTitle;if(wantsNotif()&&userStatus[uid]!=='dnd')systemNotify(id,who,'sent you a direct message',' messaged you',go)}
   toast(id,who,'tap to open',' messaged you',go);
   if(away)clearTimeout(toast.t);
 }
 function paintComposer(){
-  PH=DMID?'message @'+(userName[DMPEER]||'them'):'message #'+((chOf(TEXT_CHANNELS,ROOM)||{}).name||ROOM);
-  $('callBtn').hidden=!DMID;
+  PH=DMID?'message '+convTitle():'message #'+((chOf(TEXT_CHANNELS,ROOM)||{}).name||ROOM);
+  $('callBtn').hidden=!DMID||isGroup(DMID);$('grpBtn').hidden=!isGroup(DMID);
   document.body.classList.toggle('dm',!!(DMID||HOME));
   document.body.classList.toggle('dmhome',HOME);
   if(!mutedNow(myMod)&&Date.now()>=nextAt)box.placeholder=PH;
@@ -2463,9 +2603,9 @@ function paintComposer(){
 function goHome(){
   closeHub();
   if(!uid||DMID||HOME)return;
-  const newestDm=Object.values(convs).sort((a,b)=>b.ts-a.ts)[0];
-  const peer=lastDm||(newestDm&&newestDm.peer);
-  if(peer)return openDm(peer);
+  const top=Object.entries(convs).sort((a,b)=>b[1].ts-a[1].ts)[0];
+  const last=lastDm||(top&&(top[1].group?top[0]:top[1].peer));
+  if(last)return isGroup(last)?openConv(last,''):openDm(last);
   stopTyping();$('pollBar').hidden=true;HOME=true;roomOff();ready=false;newest=0;typers={};clearReply();
   feed.innerHTML='<div class="empty">no direct messages yet.<br>open someone\u2019s profile in the server and press "send a message".</div>';
   renderTyping();renderChans();paintComposer();
@@ -2474,7 +2614,7 @@ function renderChans(){
   const L=$('chList');if(!L)return;L.textContent='';
   const inDms=!!(DMID||HOME);
   const sec=t=>{const h=document.createElement('h4');h.textContent=t;L.append(h)};
-  const view={...convs};if(DMID&&!view[DMID])view[DMID]={peer:DMPEER,ts:Infinity,from:''};   /* a chat you just opened shows up before the first message */
+  const view={...convs};if(DMID&&!isGroup(DMID)&&!view[DMID])view[DMID]={peer:DMPEER,ts:Infinity,from:''};   /* a chat you just opened shows up before the first message */
   const dmIds=Object.keys(view).sort((a,b)=>view[b].ts-view[a].ts),sm=seenMap();
   const unDm=dmIds.filter(id=>DMID!==id&&dmUnread(id,sm));
   $('chbtn').classList.toggle('unread',unDm.length>0);
@@ -2483,14 +2623,15 @@ function renderChans(){
   $('sideTitle').textContent=inDms?'direct messages':'zahru chat';
   if(inDms){
     ['shop','quests'].forEach(t=>{const b=document.createElement('button');b.type='button';b.className='ch'+(hub===t?' on':'');b.textContent=t;b.onclick=()=>openHub(t);L.append(b)});
+    {const n=Object.values(friends).filter(f=>f.status==='pending'&&f.from!==uid).length,b=document.createElement('button');b.type='button';b.className='ch'+(n?' unread':'');b.textContent='friends'+(n?' ('+n+' new)':'');b.onclick=()=>openFr();L.append(b)}
     if(!dmIds.length){const h=document.createElement('div');h.className='dmhint';h.textContent='none yet. open someone\u2019s profile and press "send a message".';L.append(h)}
     else sec('conversations');
     dmIds.forEach(id=>{
-      const c=view[id],nm=userName[c.peer]||'unknown';
+      const c=view[id],nm=c.group?c.name:userName[c.peer]||'unknown';
       const b=document.createElement('button');b.type='button';b.className='ch dm'+(DMID===id?' on':'')+(unDm.includes(id)?' unread':'');
       const av=document.createElement('span');av.className='av';paintAv(av,c.peer,nm);
       const t=document.createElement('span');t.textContent=nm;
-      b.append(av,t);b.onclick=()=>openDm(c.peer);L.append(b);
+      b.append(av,t);b.onclick=()=>c.group?openConv(id,''):openDm(c.peer);L.append(b);
     });
   }else{
     sec('text channels');
@@ -2505,7 +2646,7 @@ function renderChans(){
       live.forEach(([id,r])=>{const m=document.createElement('div');m.className='vcm'+(r.mic?'':' off');const dot=document.createElement('i');const t=document.createElement('span');t.textContent=userName[id]||r.name||'anon';m.append(dot,t);L.append(m)});
     });
   }
-  const t=chOf(TEXT_CHANNELS,ROOM);$('chName').textContent=hub?hub:DMID?'@ '+(userName[DMPEER]||'direct message'):HOME?'direct messages':t?'# '+t.name:'';
+  const t=chOf(TEXT_CHANNELS,ROOM);$('chName').textContent=hub?hub:DMID?convTitle():HOME?'direct messages':t?'# '+t.name:'';
 }
 /* rail buttons keep the phone drawer open, so you can pick a chat from the list you just switched to */
 const keepDrawer=fn=>()=>{const c=$('chans'),o=c.classList.contains('open');fn();if(o)c.classList.add('open')};
@@ -2865,21 +3006,18 @@ renderChans();
 })();
 </script>
 <script>
-/* ---------- Auto-update: pull latest index.html from the GitHub API
-   (raw.githubusercontent.com does not expose CORS headers for browser fetch).
-   The GitHub API at api.github.com/.../contents/... supports CORS and returns
-   the file content base64-encoded. We check every five minutes while the tab is visible,
-   and again whenever the user switches to the tab. We never reload while the user
-   is typing a message, in a voice call, or when the tab is hidden.
-   A "zahru chat updated" toast shows on the next page load. ---------- */
+/* ---------- Auto-update: compare the page this site is serving now with what it
+   served when this tab loaded. Checked every five minutes while visible and when
+   you switch back to the tab. Never reloads while you're typing, in a call, or
+   the tab is hidden. A "zahru chat updated" toast shows after the reload. ---------- */
 (()=>{
-  const API = 'https://api.github.com/repos/yungglu/zahru-chat/contents/index.html?ref=main';
-  const CHECK_INTERVAL = 5 * 60 * 1000;  // re-check every 5 min while visible (stays under GitHub's 60/hr unauthenticated limit)
-
+  const CHECK_INTERVAL = 5 * 60 * 1000;
   const QUIET = 60 * 1000;            // never auto-reload twice within a minute
+  const URL_NOW = location.href.split('#')[0];
 
-  let lastSha = null;    // sha of the remote html we last fetched (for If-None-Match)
-  /* persisted across reloads so a deploy lag on GitHub Pages can't cause a reload loop */
+  let baseline = null;   // the page as served when this tab loaded
+
+  /* persisted across reloads so quick repeat deploys can't reload back to back */
   let lastReload = +(sessionStorage.getItem('zu:lastReload') || 0);
 
   /* user-state guards */
@@ -2896,29 +3034,12 @@ renderChans();
 
   async function check() {
     try {
-      // Use If-None-Match with lastSha so we only download when the file actually changed
-      const init = lastSha ? { cache: 'no-store', headers: { 'If-None-Match': lastSha } } : { cache: 'no-store' };
-      const res = await fetch(API, init);
-      if (res.status === 304) return;               // nothing changed on github
-      if (!res.ok) return;                          // rate-limited / offline → try later
-
-      const data = await res.json();
-      const html = atob(data.content);              // base64-decoded index.html
-      const sha = data.sha;
-
-      // Fetch the currently-served copy (bypasses any browser cache)
-      let served = null;
-      try {
-        const s = await fetch(location.href, { cache: 'no-store' });
-        served = s.ok ? await s.text() : null;
-      } catch (e) {}                                // local file / offline
-
-      if (served === null) return;                  // couldn't read the running copy → nothing to compare
-
-      if (served === html) { lastSha = sha; return; } // already serving the latest
-
-      // Something changed — but don't interrupt the user
-      if (!okToReload()) return;                    // wait until the user is idle
+      const res = await fetch(URL_NOW, { cache: 'no-store' });
+      if (!res.ok) return;                                // offline or server error: try later
+      const served = await res.text();
+      if (baseline === null) { baseline = served; return; }
+      if (served === baseline) return;                    // nothing new
+      if (!okToReload()) return;                          // wait until the user is idle
 
       // Reload to pick up the new version
       lastReload = Date.now();

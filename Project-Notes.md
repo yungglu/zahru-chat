@@ -1,6 +1,6 @@
 # Project notes: zahru chat, VUS chat, MZK and MZK Player
 
-One combined reference for all of the projects. Last updated 2026-12-22 (UI fixes in zahru chat).
+One combined reference for all of the projects. Last updated 2026-12-27 (auto-update fix in zahru chat).
 
 **Contents**
 
@@ -887,3 +887,6 @@ Newest first.
 | 2026-11-29 | zahru chat | Combined into one `index.html`; `sw.js` no longer needed. Font changed to Outfit. Android system alerts dropped. |
 | 2026-11-29 | zahru chat | Reply notifications (title count, browser alert, in-chat popup). New `firestore.rules` written, adding bio, status and Last.fm fields, presence, and username checks. |
 | 2026-11-29 | zahru chat | Auto scroll fixed. Last.fm now playing added (sidebar and profile card). |
+| 2026-12-27 | zahru chat | fixed the auto-update reloading over and over. It now compares the served page with what the tab first loaded (no GitHub API), and `sw.js` (cache v3) no longer answers that check from cache. `sw.js` is still used by `index.html`. |
+| 2026-12-27 | zahru chat | Added friends (`friends/{pair}`, request and accept) and group chats (`groups/{id}`, 10 people max, members add their own friends, owner can remove or delete). `index.html` only, not `mobile.html`. Publish the new `firestore.rules`. |
+| 2026-12-27 | zahru chat | Added the forcefield (friends window): opt-in nearby add using `nearby/{uid}` rough grid squares, closes after 2 minutes. Publish the new `firestore.rules`. |

@@ -363,6 +363,96 @@ service cloud.firestore {
       allow create, update: if inDm(pair) && isMe(userId) && validRead();
     }
 
+    // ---- friends: friends/{pair}. one asks, only the other can accept, either can remove ----
+    match /friends/{pair} {
+      allow get: if inDm(pair);
+      allow list: if active() && request.auth.uid in resource.data.members;
+      allow create: if inDm(pair) && !muted()
+        && request.resource.data.keys().hasOnly(['members', 'from', 'status', 'ts'])
+        && request.resource.data.members == pair.split('_')
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.ts == request.time;
+      allow update: if inDm(pair) && resource.data.status == 'pending'
+        && resource.data.from != request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'ts'])
+        && request.resource.data.status == 'accepted';
+      allow delete: if inDm(pair);
+    }
+
+    // ---- forcefield: you can only look around while your own entry is fresh ----
+    match /nearby/{userId} {
+      allow read: if active() && (request.auth.uid == userId
+        || (get(/databases/$(database)/documents/nearby/$(request.auth.uid)).data.ts > request.time - duration.value(3, 'm')
+          && resource.data.cell in get(/databases/$(database)/documents/nearby/$(request.auth.uid)).data.near));
+      allow create, update: if isMe(userId) && !muted()
+        && request.resource.data.keys().hasOnly(['cell', 'near', 'ts'])
+        && request.resource.data.cell is string
+        && request.resource.data.near is list && request.resource.data.near.size() <= 9
+        && request.resource.data.ts == request.time;
+      allow delete: if signedIn() && request.auth.uid == userId;
+    }
+
+    // ---- group chats ----
+    function isFriend(pair) {
+      return exists(/databases/$(database)/documents/friends/$(pair))
+        && get(/databases/$(database)/documents/friends/$(pair)).data.status == 'accepted';
+    }
+    function inGroup(gid) {
+      return active() && request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.members;
+    }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function addsFriend() {
+      let old = resource.data.members;
+      let now = request.resource.data.members;
+      let added = now.removeAll(old);
+      return changed().hasOnly(['members']) && now.hasAll(old) && now.size() == old.size() + 1
+        && now.size() <= 10 && added.size() == 1
+        && (isFriend(request.auth.uid + '_' + added[0]) || isFriend(added[0] + '_' + request.auth.uid));
+    }
+    function removesOne() {
+      let old = resource.data.members;
+      let now = request.resource.data.members;
+      return changed().hasOnly(['members']) && old.hasAll(now) && now.size() == old.size() - 1
+        && (resource.data.owner == request.auth.uid || old.removeAll(now) == [request.auth.uid]);
+    }
+    match /groups/{gid} {
+      allow read: if active() && request.auth.uid in resource.data.members;
+      allow create: if active() && !muted()
+        && request.resource.data.keys().hasOnly(['name', 'owner', 'members', 'lastTs', 'lastFrom'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.members == [request.auth.uid]
+        && request.resource.data.lastFrom == request.auth.uid
+        && request.resource.data.lastTs == request.time;
+      allow update: if active() && request.auth.uid in resource.data.members && (
+        (!muted() && changed().hasOnly(['lastTs', 'lastFrom'])
+          && request.resource.data.lastFrom == request.auth.uid
+          && request.resource.data.lastTs == request.time)
+        || (!muted() && addsFriend())
+        || removesOne());
+      allow delete: if active() && resource.data.owner == request.auth.uid;
+    }
+    match /groups/{gid}/messages/{messageId} {
+      allow read: if inGroup(gid);
+      allow create: if inGroup(gid) && !muted() && validMsg();
+      allow update: if inGroup(gid) && !muted() && validVote();
+      allow delete: if inGroup(gid) && resource.data.uid == request.auth.uid;
+    }
+    match /groups/{gid}/typing/{userId} {
+      allow read: if inGroup(gid);
+      allow create, update: if inGroup(gid) && isMe(userId) && !muted()
+        && request.resource.data.keys().hasOnly(['name', 'ts'])
+        && myName(request.resource.data.name)
+        && request.resource.data.ts == request.time;
+      allow delete: if signedIn() && request.auth.uid == userId;
+    }
+    match /groups/{gid}/reads/{userId} {
+      allow read: if inGroup(gid);
+      allow create, update: if inGroup(gid) && isMe(userId) && validRead();
+    }
+
     // ---- dm calls ----
     // calls/{callee} is the ring and state of a call to that person
     function validRing(callee) {
