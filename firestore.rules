@@ -106,6 +106,13 @@ service cloud.firestore {
         && level(resource.data.get('rank', 'member')) < level(myRank())
         && (request.resource.data.rank == 'member' || rankExists(request.resource.data.rank))
         && level(request.resource.data.rank) < level(myRank());
+
+      // owners can set anyone's rank except their own and other owners', whatever the level/canManage fields say
+      allow update: if isOwner() && request.auth.uid != userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rank'])
+        && resource.data.get('rank', 'member').lower() != 'owner'
+        && request.resource.data.rank.lower() != 'owner'
+        && (request.resource.data.rank == 'member' || rankExists(request.resource.data.rank));
     }
 
     function validProfileEdit() {
@@ -115,7 +122,7 @@ service cloud.firestore {
         && (!changed.hasAny(['deco']) || (d.deco in ['', 'glow']
             || d.deco in get(/databases/$(database)/documents/wallets/$(request.auth.uid)).data.owned))
         && (!changed.hasAny(['plate']) || d.plate == ''
-            || (d.plate in ['p_star', 'p_nebula', 'p_aurora', 'p_ember', 'p_gold', 'p_comet']
+            || (d.plate in ['p_star', 'p_nebula', 'p_aurora', 'p_ember', 'p_gold', 'p_comet', 'q_wave', 'q_lava', 'q_candy', 'q_rainbow', 'p_mint', 'p_rose', 'p_ocean', 'p_blood', 'p_void']
                 && d.plate in get(/databases/$(database)/documents/wallets/$(request.auth.uid)).data.owned))
         && (!changed.hasAny(['name']) || myName(d.name))
         && (!changed.hasAny(['bio']) || (d.bio is string && d.bio.size() <= 160))
@@ -189,7 +196,9 @@ service cloud.firestore {
       let o = resource.data;
       let item = d.owned[d.owned.size() - 1];
       let price = {'frost': 100, 'gold': 150, 'double': 200, 'nebula': 300,
-        'ember': 150, 'rose': 150, 'eclipse': 250, 'aurora': 350, 'p_star': 100, 'p_nebula': 200, 'p_aurora': 300, 'p_ember': 200, 'p_gold': 250, 'p_comet': 350}[item];
+        'ember': 150, 'rose': 150, 'eclipse': 250, 'aurora': 350, 'p_star': 100, 'p_nebula': 200, 'p_aurora': 300, 'p_ember': 200, 'p_gold': 250, 'p_comet': 350,
+        'r_mint': 120, 'r_sunset': 250, 'r_toxic': 400, 'r_void': 700, 'r_royal': 1500, 'r_super': 3000, 'p_mint': 120, 'p_rose': 180, 'p_ocean': 300, 'p_blood': 600, 'p_void': 1200, 'c_cookie': 50, 'c_paw': 100, 'c_moon': 200, 'c_star': 350, 'c_heart': 500, 'c_bolt': 800, 'c_trophy': 1500, 'c_gem': 2500, 'c_crown': 5000,
+        'a_pulse': 450, 'a_tide': 650, 'a_flame': 900, 'a_prism': 1800, 'a_galaxy': 4000, 'q_wave': 500, 'q_lava': 900, 'q_candy': 1100, 'q_rainbow': 2200, 'x_ghost': 450, 'x_bell': 600, 'x_rocket': 900, 'x_flame': 1300, 'x_planet': 2000, 'x_dragon': 3500, 'x_infinity': 8000}[item];
       return d.diff(o).affectedKeys().hasOnly(['owned', 'coins'])
         && !(item in o.owned) && d.owned == o.owned.concat([item])
         && d.coins == o.coins - price && d.coins >= 0;
@@ -202,6 +211,53 @@ service cloud.firestore {
         && request.resource.data.coins is int && request.resource.data.coins >= 0;
       allow create: if isMe(userId) && earn(emptyWallet());
       allow update: if isMe(userId) && (earn(resource.data) || claim() || buy());
+      // paying for zahru plus (only together with the matching plus/{uid} write)
+      allow update: if isMe(userId) && plusPay(userId);
+    }
+
+    // ---- zahru plus: 10000 coins once, or 2000 coins for 7 days (keep in step with index.html) ----
+    function plusPrice(plan) { return plan == 'life' ? 10000 : 2000; }
+    function plusPay(id) {
+      let p = getAfter(/databases/$(database)/documents/plus/$(id)).data;
+      return changed().hasOnly(['coins'])
+        && p.paid == request.time
+        && request.resource.data.coins == resource.data.coins - plusPrice(p.plan)
+        && request.resource.data.coins >= 0;
+    }
+    function plusBought(id) {
+      let d = request.resource.data;
+      let w = /databases/$(database)/documents/wallets/$(id);
+      return d.plan in ['week', 'life']
+        && d.auto == (d.plan == 'week')
+        && d.paid == request.time
+        && getAfter(w).data.coins == get(w).data.coins - plusPrice(d.plan);
+    }
+    function plusActive(p) { return p.plan == 'life' || p.paid + duration.value(7, 'd') > request.time; }
+    function hexColor(c) { return c is string && c.matches('#[0-9a-fA-F]{6}'); }
+    function plusStyle(s) {
+      return s.keys().hasOnly(['fill', 'c1', 'c2', 'font', 'prio', 'b1', 'b2', 'edge'])
+        && s.fill in ['none', 'solid', 'grad']
+        && hexColor(s.c1) && hexColor(s.c2) && hexColor(s.b1) && hexColor(s.b2)
+        && s.font in ['', 'pacifico', 'lobster', 'caveat', 'orbitron', 'pixel', 'cinzel', 'comic', 'mono']
+        && s.prio is bool
+        && s.edge in ['none', 'solid', 'glow'];
+    }
+    match /plus/{userId} {
+      allow read: if active();
+      allow create: if isMe(userId) && plusBought(userId)
+        && request.resource.data.keys().hasOnly(['plan', 'auto', 'paid', 'style'])
+        && request.resource.data.style == {};
+      // buy again once a week has run out, or upgrade to lifetime
+      allow update: if isMe(userId) && changed().hasOnly(['plan', 'auto', 'paid'])
+        && resource.data.plan != 'life'
+        && (request.resource.data.plan == 'life' || !plusActive(resource.data))
+        && plusBought(userId);
+      // turn weekly renewal on or off
+      allow update: if isMe(userId) && resource.data.plan == 'week'
+        && changed().hasOnly(['auto']) && request.resource.data.auto is bool;
+      // change your look, only while you have plus
+      allow update: if isMe(userId) && changed().hasOnly(['style'])
+        && plusActive(resource.data) && plusStyle(request.resource.data.style);
     }
 
     match /banners/{userId} {
@@ -211,6 +267,34 @@ service cloud.firestore {
         && request.resource.data.img is string && request.resource.data.img.size() <= 60000
         && request.resource.data.img.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+');
       allow delete: if isMe(userId) || isOwner();
+    }
+
+    // ---- showcase: a public copy of what you own, checked against your private wallet ----
+    match /showcases/{userId} {
+      allow read: if active();
+      allow create, update: if active() && isMe(userId)
+        && request.resource.data.keys().hasOnly(['items', 'show', 'title', 'color'])
+        && request.resource.data.items is list
+        && request.resource.data.items.hasOnly(get(/databases/$(database)/documents/wallets/$(userId)).data.owned)
+        && request.resource.data.show is list && request.resource.data.show.size() <= 6
+        && request.resource.data.show.hasOnly(request.resource.data.items)
+        && request.resource.data.title is string && request.resource.data.title.size() <= 30
+        && request.resource.data.color in ['blue', 'gold', 'rose', 'mint'];
+      allow delete: if isMe(userId) || isOwner();
+    }
+
+    // ---- time online: grows by 120 seconds, no faster than the clock ----
+    match /timespent/{userId} {
+      allow read: if active();
+      allow create: if active() && isMe(userId)
+        && request.resource.data.keys().hasOnly(['secs', 'ts'])
+        && request.resource.data.secs == 120 && request.resource.data.ts == request.time;
+      allow update: if active() && isMe(userId)
+        && request.resource.data.keys().hasOnly(['secs', 'ts'])
+        && request.resource.data.secs == resource.data.secs + 120
+        && request.resource.data.ts == request.time
+        && resource.data.ts < request.time - duration.value(110, 's');
+      allow delete: if isOwner();
     }
 
     match /presence/{userId} {
@@ -238,17 +322,26 @@ service cloud.firestore {
     // the checks every chat message must pass, in channels and in direct messages
     function validMsg() {
       let d = request.resource.data;
-      return d.keys().hasOnly(['text', 'name', 'uid', 'ts', 'replyTo', 'image', 'poll', 'votes'])
+      return d.keys().hasOnly(['text', 'name', 'uid', 'ts', 'replyTo', 'image', 'file', 'poll', 'votes'])
         && d.uid == request.auth.uid
         && myName(d.name)
         && d.text is string
         && d.text.size() <= 500
-        // a message needs text, an image, or both
-        && (d.text.size() > 0 || 'image' in d)
+        // a message needs text, an image or a file
+        && (d.text.size() > 0 || 'image' in d || 'file' in d)
         && d.ts == request.time
+        && (!('file' in d) || validFile(d.file))
         && (!('image' in d) || validImage(d.image))
         && (!('replyTo' in d) || validReply(d.replyTo))
         && (('poll' in d) ? validPoll(d) : !('votes' in d));
+    }
+
+    // a small attachment, always stored as a plain download
+    function validFile(f) {
+      return f is map && f.keys().hasOnly(['name', 'data'])
+        && f.name is string && f.name.size() <= 100
+        && f.data is string && f.data.size() <= 270000
+        && f.data.matches('data:application/octet-stream;base64,[A-Za-z0-9+/=]*');
     }
 
     function validOpt(p, i) { return p.size() <= i || (p[i] is string && p[i].size() <= 80); }

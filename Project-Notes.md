@@ -1,6 +1,6 @@
 # Project notes: zahru chat, VUS chat, MZK and MZK Player
 
-One combined reference for all of the projects. Last updated 2026-12-27 (auto-update fix in zahru chat).
+One combined reference for all of the projects. Last updated 2026-12-28 (zahru plus).
 
 **Contents**
 
@@ -109,6 +109,12 @@ If you add a Last.fm API key to `index.html`, paste it again into each new versi
 
 - Shop and quests are separate views, listed in the direct messages sidebar. Owners add and remove quests on the quests view (`quests/{id}`: label, type, goal, pay; daily) and give or take coins from a profile card.
 
+**zahru plus**
+- Settings tab "zahru plus" for buying. The style controls sit on the profile page (saved with "save profile") and are locked for non-members. 10,000 coins once, or 2,000 coins for 7 days. Perks: full profile colour or gradient, name font, a side tab on their messages (orange; with a rank it is the rank colour, further left and longer), a + badge by the name.
+- Weekly renews the next time the member opens the chat after the 7 days. Access ends on time either way. Under 2,000 coins: access ends and renewal turns off, so there's no surprise charge later. Missed weeks aren't charged. Renewal can be stopped in the tab. Upgrading to lifetime gives no refund for the week left.
+- Data: `plus/{uid}` = {`plan` week or life, `auto`, `paid`, `style`}. Prices and style lists are in both `index.html` and the rules.
+- Publish the new `firestore.rules`, or buying won't work. The rules changes have not been run against Firebase yet.
+
 **Cosmetics**
 - Banner: `banners/{uid}` = {img}, 600x200 jpeg, max 60,000 characters, read only when a card or your profile page opens (cached until sign out or reload). Decoration: `users/{uid}.deco`, one of glow, gold, nebula, frost, double (list is in the page and the rules).
 
@@ -141,7 +147,7 @@ If you add a Last.fm API key to `index.html`, paste it again into each new versi
 - On another member's profile, under "owner tools".
 - Mute: 10 minutes, 1 hour, 1 day or until unmuted. Blocks messages and typing.
 - Ban: saves the ban in `moderation/{uid}` (with the member's name), then deletes their `users` and `presence` documents, so they disappear from the online list, the members panel and every other list. Their sign-in record is kept on purpose, so logging in again shows the banned screen (deleting it would let them re-register the name). Owners see a "banned" list at the bottom of the members panel with an unban button. Unbanning lets them back in with a fresh profile at rank member. Bans made before this change are cleaned up automatically the next time an owner opens the page.
-- Online list: shows every member, grouped by rank (highest first). Inside each rank, online members come first and offline ones are dimmed. Headings show online/total.
+- Online list: online members grouped by rank (highest first), then one "offline" group at the bottom, dimmed. Click its heading to fold it; it starts open on every visit.
 - Owners can't act on themselves or other owners. Stored in `moderation/{uid}`.
 
 ## A4. Data model
@@ -183,7 +189,7 @@ The current rules file is the source of truth; this is what it does.
 - Everything needs sign-in, and banned users can't read or write anything.
 - Message and typing names must match the sign-in username, so nobody can post as someone else. Messages are checked for length, allowed fields and server timestamps.
 - Members can edit their own profile (`name`, `bio`, `statusText`, `status`, `photo`, `lastfm`, with size and format checks) but never their own `rank`.
-- Rank changes need `canManage`, only for people and ranks below your own `level`.
+- Rank changes need `canManage`, only for people and ranks below your own `level`. Owners (rank id `owner`) can also set any non-owner's rank without those fields.
 - `presence` is only writable by the owner of that document.
 - Owners can delete the `users` and `presence` documents of an account only after it is banned, and never their own or another owner's.
 - Ban and mute need the rank ID `owner`, and can't target yourself or other owners.
@@ -197,7 +203,7 @@ The current rules file is the source of truth; this is what it does.
 
 ### Current `firestore.rules`
 
-Full file as of 2026-12-22 (adds DM calls and read receipts). Paste it into Firestore Database, Rules, and Publish. It replaces everything there. Rules contain no secrets.
+Full file as of 2026-12-28 (adds zahru plus). Paste it into Firestore Database, Rules, and Publish. It replaces everything there. Rules contain no secrets.
 
 ```
 rules_version = '2';
@@ -308,6 +314,13 @@ service cloud.firestore {
         && level(resource.data.get('rank', 'member')) < level(myRank())
         && (request.resource.data.rank == 'member' || rankExists(request.resource.data.rank))
         && level(request.resource.data.rank) < level(myRank());
+
+      // owners can set anyone's rank except their own and other owners', whatever the level/canManage fields say
+      allow update: if isOwner() && request.auth.uid != userId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rank'])
+        && resource.data.get('rank', 'member').lower() != 'owner'
+        && request.resource.data.rank.lower() != 'owner'
+        && (request.resource.data.rank == 'member' || rankExists(request.resource.data.rank));
     }
 
     function validProfileEdit() {
@@ -317,7 +330,7 @@ service cloud.firestore {
         && (!changed.hasAny(['deco']) || (d.deco in ['', 'glow']
             || d.deco in get(/databases/$(database)/documents/wallets/$(request.auth.uid)).data.owned))
         && (!changed.hasAny(['plate']) || d.plate == ''
-            || (d.plate in ['p_star', 'p_nebula', 'p_aurora', 'p_ember', 'p_gold', 'p_comet']
+            || (d.plate in ['p_star', 'p_nebula', 'p_aurora', 'p_ember', 'p_gold', 'p_comet', 'q_wave', 'q_lava', 'q_candy', 'q_rainbow', 'p_mint', 'p_rose', 'p_ocean', 'p_blood', 'p_void']
                 && d.plate in get(/databases/$(database)/documents/wallets/$(request.auth.uid)).data.owned))
         && (!changed.hasAny(['name']) || myName(d.name))
         && (!changed.hasAny(['bio']) || (d.bio is string && d.bio.size() <= 160))
@@ -391,7 +404,9 @@ service cloud.firestore {
       let o = resource.data;
       let item = d.owned[d.owned.size() - 1];
       let price = {'frost': 100, 'gold': 150, 'double': 200, 'nebula': 300,
-        'ember': 150, 'rose': 150, 'eclipse': 250, 'aurora': 350, 'p_star': 100, 'p_nebula': 200, 'p_aurora': 300, 'p_ember': 200, 'p_gold': 250, 'p_comet': 350}[item];
+        'ember': 150, 'rose': 150, 'eclipse': 250, 'aurora': 350, 'p_star': 100, 'p_nebula': 200, 'p_aurora': 300, 'p_ember': 200, 'p_gold': 250, 'p_comet': 350,
+        'r_mint': 120, 'r_sunset': 250, 'r_toxic': 400, 'r_void': 700, 'r_royal': 1500, 'r_super': 3000, 'p_mint': 120, 'p_rose': 180, 'p_ocean': 300, 'p_blood': 600, 'p_void': 1200, 'c_cookie': 50, 'c_paw': 100, 'c_moon': 200, 'c_star': 350, 'c_heart': 500, 'c_bolt': 800, 'c_trophy': 1500, 'c_gem': 2500, 'c_crown': 5000,
+        'a_pulse': 450, 'a_tide': 650, 'a_flame': 900, 'a_prism': 1800, 'a_galaxy': 4000, 'q_wave': 500, 'q_lava': 900, 'q_candy': 1100, 'q_rainbow': 2200, 'x_ghost': 450, 'x_bell': 600, 'x_rocket': 900, 'x_flame': 1300, 'x_planet': 2000, 'x_dragon': 3500, 'x_infinity': 8000}[item];
       return d.diff(o).affectedKeys().hasOnly(['owned', 'coins'])
         && !(item in o.owned) && d.owned == o.owned.concat([item])
         && d.coins == o.coins - price && d.coins >= 0;
@@ -404,6 +419,53 @@ service cloud.firestore {
         && request.resource.data.coins is int && request.resource.data.coins >= 0;
       allow create: if isMe(userId) && earn(emptyWallet());
       allow update: if isMe(userId) && (earn(resource.data) || claim() || buy());
+      // paying for zahru plus (only together with the matching plus/{uid} write)
+      allow update: if isMe(userId) && plusPay(userId);
+    }
+
+    // ---- zahru plus: 10000 coins once, or 2000 coins for 7 days (keep in step with index.html) ----
+    function plusPrice(plan) { return plan == 'life' ? 10000 : 2000; }
+    function plusPay(id) {
+      let p = getAfter(/databases/$(database)/documents/plus/$(id)).data;
+      return changed().hasOnly(['coins'])
+        && p.paid == request.time
+        && request.resource.data.coins == resource.data.coins - plusPrice(p.plan)
+        && request.resource.data.coins >= 0;
+    }
+    function plusBought(id) {
+      let d = request.resource.data;
+      let w = /databases/$(database)/documents/wallets/$(id);
+      return d.plan in ['week', 'life']
+        && d.auto == (d.plan == 'week')
+        && d.paid == request.time
+        && getAfter(w).data.coins == get(w).data.coins - plusPrice(d.plan);
+    }
+    function plusActive(p) { return p.plan == 'life' || p.paid + duration.value(7, 'd') > request.time; }
+    function hexColor(c) { return c is string && c.matches('#[0-9a-fA-F]{6}'); }
+    function plusStyle(s) {
+      return s.keys().hasOnly(['fill', 'c1', 'c2', 'font', 'prio', 'b1', 'b2', 'edge'])
+        && s.fill in ['none', 'solid', 'grad']
+        && hexColor(s.c1) && hexColor(s.c2) && hexColor(s.b1) && hexColor(s.b2)
+        && s.font in ['', 'pacifico', 'lobster', 'caveat', 'orbitron', 'pixel', 'cinzel', 'comic', 'mono']
+        && s.prio is bool
+        && s.edge in ['none', 'solid', 'glow'];
+    }
+    match /plus/{userId} {
+      allow read: if active();
+      allow create: if isMe(userId) && plusBought(userId)
+        && request.resource.data.keys().hasOnly(['plan', 'auto', 'paid', 'style'])
+        && request.resource.data.style == {};
+      // buy again once a week has run out, or upgrade to lifetime
+      allow update: if isMe(userId) && changed().hasOnly(['plan', 'auto', 'paid'])
+        && resource.data.plan != 'life'
+        && (request.resource.data.plan == 'life' || !plusActive(resource.data))
+        && plusBought(userId);
+      // turn weekly renewal on or off
+      allow update: if isMe(userId) && resource.data.plan == 'week'
+        && changed().hasOnly(['auto']) && request.resource.data.auto is bool;
+      // change your look, only while you have plus
+      allow update: if isMe(userId) && changed().hasOnly(['style'])
+        && plusActive(resource.data) && plusStyle(request.resource.data.style);
     }
 
     match /banners/{userId} {
@@ -413,6 +475,34 @@ service cloud.firestore {
         && request.resource.data.img is string && request.resource.data.img.size() <= 60000
         && request.resource.data.img.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+');
       allow delete: if isMe(userId) || isOwner();
+    }
+
+    // ---- showcase: a public copy of what you own, checked against your private wallet ----
+    match /showcases/{userId} {
+      allow read: if active();
+      allow create, update: if active() && isMe(userId)
+        && request.resource.data.keys().hasOnly(['items', 'show', 'title', 'color'])
+        && request.resource.data.items is list
+        && request.resource.data.items.hasOnly(get(/databases/$(database)/documents/wallets/$(userId)).data.owned)
+        && request.resource.data.show is list && request.resource.data.show.size() <= 6
+        && request.resource.data.show.hasOnly(request.resource.data.items)
+        && request.resource.data.title is string && request.resource.data.title.size() <= 30
+        && request.resource.data.color in ['blue', 'gold', 'rose', 'mint'];
+      allow delete: if isMe(userId) || isOwner();
+    }
+
+    // ---- time online: grows by 120 seconds, no faster than the clock ----
+    match /timespent/{userId} {
+      allow read: if active();
+      allow create: if active() && isMe(userId)
+        && request.resource.data.keys().hasOnly(['secs', 'ts'])
+        && request.resource.data.secs == 120 && request.resource.data.ts == request.time;
+      allow update: if active() && isMe(userId)
+        && request.resource.data.keys().hasOnly(['secs', 'ts'])
+        && request.resource.data.secs == resource.data.secs + 120
+        && request.resource.data.ts == request.time
+        && resource.data.ts < request.time - duration.value(110, 's');
+      allow delete: if isOwner();
     }
 
     match /presence/{userId} {
@@ -440,17 +530,26 @@ service cloud.firestore {
     // the checks every chat message must pass, in channels and in direct messages
     function validMsg() {
       let d = request.resource.data;
-      return d.keys().hasOnly(['text', 'name', 'uid', 'ts', 'replyTo', 'image', 'poll', 'votes'])
+      return d.keys().hasOnly(['text', 'name', 'uid', 'ts', 'replyTo', 'image', 'file', 'poll', 'votes'])
         && d.uid == request.auth.uid
         && myName(d.name)
         && d.text is string
         && d.text.size() <= 500
-        // a message needs text, an image, or both
-        && (d.text.size() > 0 || 'image' in d)
+        // a message needs text, an image or a file
+        && (d.text.size() > 0 || 'image' in d || 'file' in d)
         && d.ts == request.time
+        && (!('file' in d) || validFile(d.file))
         && (!('image' in d) || validImage(d.image))
         && (!('replyTo' in d) || validReply(d.replyTo))
         && (('poll' in d) ? validPoll(d) : !('votes' in d));
+    }
+
+    // a small attachment, always stored as a plain download
+    function validFile(f) {
+      return f is map && f.keys().hasOnly(['name', 'data'])
+        && f.name is string && f.name.size() <= 100
+        && f.data is string && f.data.size() <= 270000
+        && f.data.matches('data:application/octet-stream;base64,[A-Za-z0-9+/=]*');
     }
 
     function validOpt(p, i) { return p.size() <= i || (p[i] is string && p[i].size() <= 80); }
@@ -563,6 +662,96 @@ service cloud.firestore {
     match /dms/{pair}/reads/{userId} {
       allow read: if inDm(pair);
       allow create, update: if inDm(pair) && isMe(userId) && validRead();
+    }
+
+    // ---- friends: friends/{pair}. one asks, only the other can accept, either can remove ----
+    match /friends/{pair} {
+      allow get: if inDm(pair);
+      allow list: if active() && request.auth.uid in resource.data.members;
+      allow create: if inDm(pair) && !muted()
+        && request.resource.data.keys().hasOnly(['members', 'from', 'status', 'ts'])
+        && request.resource.data.members == pair.split('_')
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.ts == request.time;
+      allow update: if inDm(pair) && resource.data.status == 'pending'
+        && resource.data.from != request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'ts'])
+        && request.resource.data.status == 'accepted';
+      allow delete: if inDm(pair);
+    }
+
+    // ---- forcefield: you can only look around while your own entry is fresh ----
+    match /nearby/{userId} {
+      allow read: if active() && (request.auth.uid == userId
+        || (get(/databases/$(database)/documents/nearby/$(request.auth.uid)).data.ts > request.time - duration.value(3, 'm')
+          && resource.data.cell in get(/databases/$(database)/documents/nearby/$(request.auth.uid)).data.near));
+      allow create, update: if isMe(userId) && !muted()
+        && request.resource.data.keys().hasOnly(['cell', 'near', 'ts'])
+        && request.resource.data.cell is string
+        && request.resource.data.near is list && request.resource.data.near.size() <= 9
+        && request.resource.data.ts == request.time;
+      allow delete: if signedIn() && request.auth.uid == userId;
+    }
+
+    // ---- group chats ----
+    function isFriend(pair) {
+      return exists(/databases/$(database)/documents/friends/$(pair))
+        && get(/databases/$(database)/documents/friends/$(pair)).data.status == 'accepted';
+    }
+    function inGroup(gid) {
+      return active() && request.auth.uid in get(/databases/$(database)/documents/groups/$(gid)).data.members;
+    }
+    function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    function addsFriend() {
+      let old = resource.data.members;
+      let now = request.resource.data.members;
+      let added = now.removeAll(old);
+      return changed().hasOnly(['members']) && now.hasAll(old) && now.size() == old.size() + 1
+        && now.size() <= 10 && added.size() == 1
+        && (isFriend(request.auth.uid + '_' + added[0]) || isFriend(added[0] + '_' + request.auth.uid));
+    }
+    function removesOne() {
+      let old = resource.data.members;
+      let now = request.resource.data.members;
+      return changed().hasOnly(['members']) && old.hasAll(now) && now.size() == old.size() - 1
+        && (resource.data.owner == request.auth.uid || old.removeAll(now) == [request.auth.uid]);
+    }
+    match /groups/{gid} {
+      allow read: if active() && request.auth.uid in resource.data.members;
+      allow create: if active() && !muted()
+        && request.resource.data.keys().hasOnly(['name', 'owner', 'members', 'lastTs', 'lastFrom'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.members == [request.auth.uid]
+        && request.resource.data.lastFrom == request.auth.uid
+        && request.resource.data.lastTs == request.time;
+      allow update: if active() && request.auth.uid in resource.data.members && (
+        (!muted() && changed().hasOnly(['lastTs', 'lastFrom'])
+          && request.resource.data.lastFrom == request.auth.uid
+          && request.resource.data.lastTs == request.time)
+        || (!muted() && addsFriend())
+        || removesOne());
+      allow delete: if active() && resource.data.owner == request.auth.uid;
+    }
+    match /groups/{gid}/messages/{messageId} {
+      allow read: if inGroup(gid);
+      allow create: if inGroup(gid) && !muted() && validMsg();
+      allow update: if inGroup(gid) && !muted() && validVote();
+      allow delete: if inGroup(gid) && resource.data.uid == request.auth.uid;
+    }
+    match /groups/{gid}/typing/{userId} {
+      allow read: if inGroup(gid);
+      allow create, update: if inGroup(gid) && isMe(userId) && !muted()
+        && request.resource.data.keys().hasOnly(['name', 'ts'])
+        && myName(request.resource.data.name)
+        && request.resource.data.ts == request.time;
+      allow delete: if signedIn() && request.auth.uid == userId;
+    }
+    match /groups/{gid}/reads/{userId} {
+      allow read: if inGroup(gid);
+      allow create, update: if inGroup(gid) && isMe(userId) && validRead();
     }
 
     // ---- dm calls ----
@@ -857,6 +1046,19 @@ Newest first.
 
 | Date | Project | What changed |
 |---|---|---|
+| 2026-12-28 | zahru chat | Offline members are in their own collapsible group, open by default. |
+| 2026-12-28 | zahru chat | Removed the plus message box colours; plus messages now have a side tab. No rules change. |
+| 2026-12-28 | zahru chat | Plus message boxes sit inline and join up for a run of messages. Added an owner rule for rank changes. Cause of the permission-denied error: `ranks/owner` `level` was the text "10000 " (trailing space); set it to the number 10000 in the console. Publish the new `firestore.rules`. |
+| 2026-12-28 | zahru chat | zahru plus style controls moved into the profile page, locked for non-members; plus tab restyled to match the other tabs. |
+| 2026-12-28 | zahru chat | zahru plus: settings tab, 10,000 coins once or 2,000 a week, profile colours, name fonts, priority message box, + badge. Publish the new `firestore.rules`. |
+| 2026-12-28 | zahru chat | Plus button opens a menu (send a file, make a poll). Files up to 200 KB, stored in the message. Publish the new `firestore.rules`. |
+| 2026-12-28 | zahru chat | 16 animated shop items; low-effects and reduced motion keep them still. Publish the new `firestore.rules`. |
+| 2026-12-28 | zahru chat | 20 new shop items (rings, nameplates, collectibles) and five rarities. Publish the new `firestore.rules`. |
+| 2026-12-28 | zahru chat | Full profile is two columns on wide screens and has a stats block. |
+| 2026-12-28 | zahru chat | Inventory showcase (`showcases/{uid}`), time online (`timespent/{uid}`), small profile card before the full profile. Publish the new `firestore.rules`. |
+| 2026-12-28 | zahru chat | Friends now opens inline in the main area, with online/all/requests/add/new group tabs, search, avatars, status, profile on click, Esc to close. |
+| 2026-12-28 | zahru chat | Icons on the friends, shop and quests tabs in DMs; friends window got a header with a close icon and tidier spacing. |
+| 2026-12-28 | zahru chat | SVG icons on text buttons, as CSS masks at the end of the style block so label changes keep the icon. Only `index.html` changed. |
 | 2026-12-22 | zahru chat | Songs refresh about every 15 to 20 s, including the profile preview; added the design-language CSS fixes. Only `index.html` changed. |
 | 2026-12-22 | zahru chat | ListenBrainz now playing (`users/{uid}.lbz`, no key; used before Last.fm). `index.html` and rules changed. Not tested live. Last.fm API keys now need Last.fm Pro. |
 | 2026-12-22 | zahru chat | Profile preview moved to a sticky right column (below the form under 960 px). Only `index.html` changed. |
