@@ -17,7 +17,7 @@ zahru chat is a place to hang out and talk with friends in real time, wrapped in
 | text channels, replies, polls | direct messages and calls | avatars, banners, decorations |
 | compressed image sharing | friends and group chats | coins, daily quests, shop |
 | typing indicators | voice channels (up to 8) | zahru plus |
-| auto-cleanup after 7 days (not dms) | forcefield for adding people nearby | last.fm now playing |
+| auto-cleanup after 7 days (not dms) | forcefield for adding people nearby (coming soon to dedicated apps) | listenbrainz now playing |
 
 **staying safe:** moderators can mute or ban troublemakers.
 
