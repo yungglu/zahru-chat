@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/banner.svg" alt="zahru chat: a quiet room under the stars" width="100%"></p>
+<p align="center"><img src="/banner.svg" alt="zahru chat: a quiet room under the stars" width="100%"></p>
 
 <p align="center">
 <img src="https://img.shields.io/badge/status-beta-orange" alt="beta">
