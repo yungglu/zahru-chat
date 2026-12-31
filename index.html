@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>zahru chat</title>
+<title>orbit</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&display=swap">
@@ -125,7 +125,7 @@ form.bar{animation:rise 1s var(--spring) .3s both}
 .row select:focus{border-color:rgba(143,160,255,.6)}
 .row .rk{margin-left:0;flex:none}
 .none{color:var(--dim);text-align:center;padding:18px 0}
-/* ---- zahru chat identity, avatars, typing, profile ---- */
+/* ---- orbit identity, avatars, typing, profile ---- */
 body,button,select,option{text-transform:lowercase}
 input,textarea,.bub{text-transform:none}
 [hidden]{display:none!important}
@@ -934,7 +934,7 @@ html:not(.lowfx) .invItem[data-r=legendary],html:not(.lowfx) .invItem[data-r=myt
 #addMenu button{padding:9px 16px;text-align:left;border-radius:10px;background:#14162a;color:#eceeff}
 .fileLink{display:block;color:#8fa0ff;text-decoration:underline;overflow-wrap:anywhere}
 #imgPrev[hidden]{display:none}
-/* ---- zahru plus ---- */
+/* ---- orbit plus ---- */
 .zpb{display:inline-grid;place-items:center;flex:none;width:15px;height:15px;margin-left:5px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#0b0b14;font:800 13px/1 system-ui,sans-serif;vertical-align:middle}
 .zpb[hidden]{display:none}
 #pageNav button[data-tab="plus"]{white-space:nowrap}
@@ -989,13 +989,50 @@ html:not(.lowfx) .invItem[data-r=legendary],html:not(.lowfx) .invItem[data-r=myt
 #zpUnlock{flex:none}
 #saveProf{margin-top:10px}
 @media(max-width:520px){.zpperks{grid-template-columns:repeat(2,1fr)}}
-/* zahru plus side tab: orange on its own; with a rank it takes the rank colour, sits further left and runs longer */
+/* orbit plus side tab: orange on its own; with a rank it takes the rank colour, sits further left and runs longer */
 #feed .msg.zpp::before{content:"";position:absolute;left:7px;top:4px;bottom:4px;width:3px;border-radius:3px;background:#ff9f1c;pointer-events:none}
 #feed .msg.zpp.zpr{box-shadow:none}
 #feed .msg.zpp.zpr::before{left:2px;top:-3px;bottom:-3px;background:var(--rk)}
 .offt{background:none;border:0;padding:4px 0;color:inherit;font:inherit;letter-spacing:inherit;cursor:pointer;width:100%;text-align:left}
 .offt:hover{color:var(--fg)}
 .offl{display:flex;flex-direction:column;gap:inherit}
+/* ---- orbit: discord-style polish, same starry black ---- */
+.rb{position:relative;border-radius:50%;transition:border-radius .18s,background .18s}
+.rb:hover,.rb.on{border-radius:16px}
+.rb::before{content:'';position:absolute;left:-10px;top:50%;width:4px;height:0;margin-top:0;background:#fff;border-radius:0 4px 4px 0;transform:translateY(-50%);transition:height .18s}
+.rb:hover::before{height:20px}.rb.on::before{height:36px}
+#chList h4{text-transform:uppercase;font-size:11px;letter-spacing:.04em;opacity:.6}
+#chList .ch{border-radius:4px;margin-block:1px;text-align:left}
+#chList .ch:hover{background:rgba(143,160,255,.1)}
+#chList .ch.on{background:rgba(143,160,255,.2);color:#fff}
+#composer{background:#0e0f18;border:1px solid rgba(143,160,255,.14);border-radius:10px;margin:0 12px 12px;padding:6px}
+#composer textarea{background:transparent;border:0}
+.msg{position:relative}.msg:hover{background:rgba(143,160,255,.06)}
+.msg.mention{background:rgba(255,190,90,.09);box-shadow:inset 3px 0 #f0b253}
+.msg.newday{margin-top:34px}
+.msg.newday::after{content:attr(data-day);position:absolute;left:0;right:0;top:-28px;text-align:center;font-size:11px;opacity:.6;border-bottom:1px solid rgba(143,160,255,.18);line-height:22px;pointer-events:none}
+.bub code{font-family:ui-monospace,monospace;background:#14151f;border-radius:4px;padding:1px 4px}
+.bub .spoil{background:#2b2d3c;color:transparent;border-radius:3px;cursor:pointer}.bub .spoil.shown{background:#1a1b26;color:inherit}
+.bub .at{background:rgba(143,160,255,.22);border-radius:3px;padding:0 2px}
+#qs{background:#0b0c14;color:#fff;border:1px solid rgba(143,160,255,.3);border-radius:12px;width:min(420px,90vw);padding:10px}
+#qs::backdrop{background:rgba(0,0,0,.7)}
+#qs input,#qs button{display:block;width:100%;box-sizing:border-box;font:inherit;color:inherit;background:transparent;border:0;border-radius:6px;padding:8px;text-align:left}
+#qs input{background:#14151f;margin-bottom:6px}#qs button:hover,#qs button:focus-visible{background:rgba(143,160,255,.2)}
+.xt,#pinBtn{font:inherit;font-size:12px;color:inherit;background:#14151f;border:1px solid rgba(143,160,255,.2);border-radius:6px;padding:2px 7px;cursor:pointer}
+.rx,.pick{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.pick[hidden],#ac[hidden]{display:none}
+.rx .on{border-color:#8fa0ff;background:rgba(143,160,255,.25)}
+#pinBtn{align-self:flex-end;margin:0 12px 4px}
+#ac{display:flex;flex-wrap:wrap;gap:4px;margin:0 12px 4px}
+.msg.edited .tm::after{content:' (edited)'}.msg.haspin .tm::before{content:'pinned · '}
+.ed{display:block;width:100%;box-sizing:border-box;font:inherit;color:inherit;background:#14151f;border:1px solid #8fa0ff;border-radius:6px;padding:6px}
+#pins{background:#0b0c14;color:#fff;border:1px solid rgba(143,160,255,.3);border-radius:12px;width:min(460px,90vw)}
+#chList .ch.unread{font-weight:600;color:#fff}#chList .ch.unread::after{content:'●';margin-left:auto;padding-left:8px;font-size:9px}
+#qs,#pins{margin:auto;position:fixed;inset:0;height:fit-content;max-height:75vh;overflow:auto}
+#pins{padding:14px}#pins p{margin:0 0 8px;overflow-wrap:anywhere}
+#pins button{font:inherit;color:inherit;background:#14151f;border:1px solid rgba(143,160,255,.3);border-radius:8px;padding:6px 14px;margin-top:8px;cursor:pointer}
+.msg.newday{margin-top:36px!important}
+body.dmhome #pinBtn,body.dmhome #ac{display:none}
+.xt[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -1024,6 +1061,8 @@ if('serviceWorker' in navigator){
     <textarea id="pollOpts" rows="3" placeholder="options, one per line (2 to 6)" aria-label="poll options"></textarea>
     <div><button id="pollGo" type="button">post poll</button><button id="pollX" type="button">cancel</button></div>
   </div>
+  <div id="ac" hidden></div>
+  <button type="button" id="pinBtn">pinned messages</button>
   <form class="bar" id="composer" autocomplete="off">
     <button id="plus" type="button" aria-label="add an image" title="add an image"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     <button id="pollBtn" type="button" aria-label="create a poll" title="create a poll" class="pb"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></button>
@@ -1085,7 +1124,7 @@ if('serviceWorker' in navigator){
   <nav id="pageNav">
     <button type="button" data-tab="profile">profile</button>
     <button type="button" data-tab="settings">settings</button>
-    <button type="button" data-tab="plus">zahru plus</button>
+    <button type="button" data-tab="plus">orbit plus</button>
     <button id="out" type="button">sign out</button>
   </nav>
   <div id="pageMain">
@@ -1112,8 +1151,8 @@ if('serviceWorker' in navigator){
       <input id="lbIn" maxlength="64" placeholder="leave empty to hide" autocomplete="off" autocapitalize="none" spellcheck="false">
       <label for="fmIn">last.fm username</label>
       <input id="fmIn" maxlength="15" placeholder="leave empty to hide" autocomplete="off" autocapitalize="none" spellcheck="false">
-      <h5 class="grp">zahru plus style</h5>
-      <div id="zpLock"><span><b>locked</b><small>colours and name font are for members</small></span><button type="button" id="zpUnlock">get zahru plus</button></div>
+      <h5 class="grp">orbit plus style</h5>
+      <div id="zpLock"><span><b>locked</b><small>colours and name font are for members</small></span><button type="button" id="zpUnlock">get orbit plus</button></div>
       <fieldset id="zpFields" disabled>
         <label class="opt"><span><b>profile colour</b><small>your whole profile card</small></span><select id="zpFill"><option value="none">default</option><option value="solid">full colour</option><option value="grad">gradient</option></select></label>
         <div class="opt"><span><b>profile colours</b><small>the second one is for gradients</small></span><span class="cs"><input type="color" id="zpC1" aria-label="profile colour one"><input type="color" id="zpC2" aria-label="profile colour two"></span></div>
@@ -1159,7 +1198,7 @@ if('serviceWorker' in navigator){
       <div class="acts"><button id="sizeReset" type="button" class="ghost">reset panel sizes</button><button id="prefReset" type="button" class="ghost">reset all settings</button></div>
     </section>
     <section id="tabPlus" hidden>
-      <h2>zahru plus</h2>
+      <h2>orbit plus</h2>
       <div class="zphero"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="zpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd76a"/><stop offset=".5" stop-color="#ff7ac6"/><stop offset="1" stop-color="#8fa0ff"/></linearGradient></defs><circle cx="60" cy="62" r="42" fill="none" stroke="url(#zpg)" stroke-width="2" stroke-dasharray="3 7"/><path fill="url(#zpg)" d="M30 80L26 44l19 15 15-27 15 27 19-15-4 36z"/><rect x="30" y="84" width="60" height="7" rx="3.5" fill="url(#zpg)"/><path d="M60 58v16M52 66h16" stroke="#0b0b14" stroke-width="5" stroke-linecap="round"/><path class="spark" fill="var(--acc2)" d="M20 15Q20 24 29 24Q20 24 20 33Q20 24 11 24Q20 24 20 15Z"/><path class="spark" fill="var(--acc)" d="M101 23Q101 30 108 30Q101 30 101 37Q101 30 94 30Q101 30 101 23Z"/><path class="spark" fill="var(--acc2)" d="M104 84Q104 92 112 92Q104 92 104 100Q104 92 96 92Q104 92 104 84Z"/><path class="spark" fill="var(--acc)" d="M16 90Q16 96 22 96Q16 96 16 102Q16 96 10 96Q16 96 16 90Z"/></svg><div><p>make your profile and messages yours.</p><p id="zpState" role="status"></p><p class="coinBal"></p></div></div>
       <div class="zpperks"><div><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="zpa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd76a"/><stop offset=".5" stop-color="#ff7ac6"/><stop offset="1" stop-color="#8fa0ff"/></linearGradient></defs><rect x="6" y="4" width="28" height="32" rx="6" fill="url(#zpa)"/><circle cx="20" cy="15" r="5" fill="#0b0b14"/><rect x="11" y="25" width="18" height="4" rx="2" fill="#0b0b14"/></svg><span>profile colours</span></div><div><svg viewBox="0 0 40 40" aria-hidden="true"><text x="20" y="29" text-anchor="middle" font-family="Pacifico,cursive" font-size="24" fill="var(--acc)">Aa</text></svg><span>name fonts</span></div><div><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="7" y="6" width="5" height="28" rx="2.5" fill="#ff9f1c"/><path d="M18 14h16M18 21h13M18 28h9" stroke="var(--acc)" stroke-width="3" stroke-linecap="round"/></svg><span>orange side tab</span></div><div><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="zpc1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd76a"/><stop offset=".5" stop-color="#ff7ac6"/><stop offset="1" stop-color="#8fa0ff"/></linearGradient></defs><circle cx="20" cy="20" r="15" fill="url(#zpc1)"/><path d="M20 12v16M12 20h16" stroke="#0b0b14" stroke-width="5" stroke-linecap="round"/></svg><span>the + badge</span></div></div>
       <div class="zpplans">
@@ -1176,10 +1215,10 @@ if('serviceWorker' in navigator){
   <nav id="rail" aria-label="switch between direct messages and the server">
     <button id="dmHome" class="rb" type="button" aria-label="direct messages" title="direct messages"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><b id="dmCount" hidden></b></button>
     <hr>
-    <button id="srvBtn" class="rb on" type="button" aria-label="zahru chat" title="zahru chat"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fa0ff"/><stop offset="1" stop-color="#c79bff"/></linearGradient></defs><path d="M16 1c1.2 8.6 6.4 13.8 15 15-8.6 1.2-13.8 6.4-15 15-1.2-8.6-6.4-13.8-15-15C9.6 14.8 14.8 9.6 16 1z" fill="url(#lg)"/></svg></button>
+    <button id="srvBtn" class="rb on" type="button" aria-label="orbit" title="orbit"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fa0ff"/><stop offset="1" stop-color="#c79bff"/></linearGradient></defs><path d="M16 1c1.2 8.6 6.4 13.8 15 15-8.6 1.2-13.8 6.4-15 15-1.2-8.6-6.4-13.8-15-15C9.6 14.8 14.8 9.6 16 1z" fill="url(#lg)"/></svg></button>
   </nav>
   <div id="sidecol">
-  <div class="sh"><h3 id="sideTitle">zahru chat</h3><button id="chclose" type="button" aria-label="close channels"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sh"><h3 id="sideTitle">orbit</h3><button id="chclose" type="button" aria-label="close channels"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="chList"></div>
   <div id="vcPanel" hidden>
     <i class="rs" id="vcRs" aria-hidden="true"></i>
@@ -1203,7 +1242,7 @@ if('serviceWorker' in navigator){
 </aside>
 <div id="gate">
   <form id="authForm">
-    <div class="hero"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fa0ff"/><stop offset="1" stop-color="#c79bff"/></linearGradient></defs><path d="M16 1c1.2 8.6 6.4 13.8 15 15-8.6 1.2-13.8 6.4-15 15-1.2-8.6-6.4-13.8-15-15C9.6 14.8 14.8 9.6 16 1z" fill="url(#lg2)"/></svg><h2>zahru chat</h2><p id="tagline"></p></div>
+    <div class="hero"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fa0ff"/><stop offset="1" stop-color="#c79bff"/></linearGradient></defs><path d="M16 1c1.2 8.6 6.4 13.8 15 15-8.6 1.2-13.8 6.4-15 15-1.2-8.6-6.4-13.8-15-15C9.6 14.8 14.8 9.6 16 1z" fill="url(#lg2)"/></svg><h2>orbit</h2><p id="tagline"></p></div>
     <div class="tabs" id="tabs"><i></i><button type="button" class="on" data-m="in">Sign in</button><button type="button" data-m="up">Create account</button></div>
     <input id="userIn" maxlength="20" placeholder="username" autocomplete="username" autocapitalize="none" required aria-label="Username">
     <input id="passIn" type="password" placeholder="password" autocomplete="current-password" required aria-label="Password">
@@ -1333,13 +1372,13 @@ window.ZC={
      Saved logins are NOT deleted: set this back to false, deploy again, and everyone is let straight back in. */
   maintenance:false,
   maintenanceTitle:"down for maintenance",
-  maintenanceText:"we're fixing a few things. zahru chat will be back soon.",
+  maintenanceText:"we're fixing a few things. orbit will be back soon.",
 
-  /* ANNOUNCEMENTS. This window opens every time zahru chat is opened (and from the megaphone in the header).
+  /* ANNOUNCEMENTS. This window opens every time orbit is opened (and from the megaphone in the header).
      Add, remove or reorder entries, newest first. "date" can be empty "". Plain text only; new lines work.
      An empty list  announcements:[]  turns the popup and the megaphone off. */
   announcements:[
-    {title:"zahru chat v2 is out now", date:"december 22, 2026", text:"zahu chat v2 is finally out, with new features, and more!"},
+    {title:"orbit v2 is out now", date:"december 22, 2026", text:"orbit v2 is finally out, with new features, and more!"},
     {title:"urgent", date:"", text:"firebase is threatening to take this down, so if its unavailable then i will flip the maintenance mode on."}
   ]
 };
@@ -1409,7 +1448,7 @@ const firebaseConfig = {
   messagingSenderId: "846508565541",
   appId: "1:846508565541:web:3210e99da1e36e6941cbcc"
 };
-/* ===== EDIT ME: the text shown under the zahru chat logo on the log in screen ===== */
+/* ===== EDIT ME: the text shown under the orbit logo on the log in screen ===== */
 const LOGIN_TAGLINE = "a quiet room under the stars";
 /* ===== EDIT ME: channels. "id" is the database room/channel id (keep ids simple: letters, numbers, dashes). "global" is your original room. ===== */
 const TEXT_CHANNELS = [{id:"global",name:"general"},{id:"off-topic",name:"off-topic"},{id:"media",name:"media"}];
@@ -1498,7 +1537,7 @@ const MSG={
 form.addEventListener('submit',async e=>{
   e.preventDefault();
   if(!auth)return fail("Firebase isn't configured yet.");
-  if(ZC.maintenance)return fail("zahru chat is down for maintenance.");
+  if(ZC.maintenance)return fail("orbit is down for maintenance.");
   const u=$('userIn').value.trim(),p=$('passIn').value;
   if(!/^[A-Za-z0-9_]{3,20}$/.test(u))return fail("Usernames use 3-20 letters, numbers or underscores.");
   if(p.length<8)return fail("Use a password with at least 8 characters.");
@@ -1622,7 +1661,7 @@ async function sweepOld(){
   for(const c of TEXT_CHANNELS){   /* rooms only, so dms are never touched */
     const sn=await getDocs(query(collection(db,"rooms",c.id,"messages"),where("ts","<",cut),orderBy("ts"),limit(200)));
     if(sn.empty)continue;
-    const b=writeBatch(db);sn.docs.forEach(d=>b.delete(d.ref));await b.commit();
+    const b=writeBatch(db);sn.docs.filter(d=>!d.data().pin).forEach(d=>b.delete(d.ref));await b.commit();
   }
 }
 function listen(){
@@ -1631,6 +1670,7 @@ function listen(){
   const subs=[],soft=e=>console.error(e);
   subs.push(onSnapshot(doc(db,"wallets",uid),{includeMetadataChanges:true},sn=>{wallet=sn.data({serverTimestamps:"estimate"})||null;walletOk=true;walletLive=!sn.metadata.fromCache&&!sn.metadata.hasPendingWrites;paintQuests();paintPlus();syncItems();renewPlus()},soft));
   watchPlus(subs);
+  watchChannels(subs);
   subs.push(onSnapshot(collection(db,"quests"),sn=>{extraQuests={};sn.forEach(d=>{const q=d.data();extraQuests[d.id]=[q.label,q.type,q.goal,q.pay]});paintQuests()},soft));
   subs.push(onSnapshot(collection(db,"ranks"),sn=>{ranks={};sn.forEach(d=>ranks[d.id]=d.data());refreshAll()},soft));
   subs.push(onSnapshot(collection(db,"users"),sn=>{
@@ -1732,6 +1772,7 @@ function subRoom(){
       if(!first&&t>since&&t>bootAt()&&d.uid!==uid){
         if(d.replyTo&&d.replyTo.uid===uid)setTimeout(()=>onReply(ch.doc.id,d),0);
         else if(DMID)setTimeout(()=>onReply(ch.doc.id,d,' messaged you'),0);
+        else if(mentionsMe(d.text))setTimeout(()=>onReply(ch.doc.id,d,' mentioned you'),0);
       }
     });
     all.forEach((ch,k)=>{
@@ -1739,7 +1780,7 @@ function subRoom(){
       else if(ch.type==="modified"){   /* the server stamped a message we just sent: keep its real time for receipts */
         const el=feed.querySelector('[data-id="'+ch.doc.id+'"]'),x=ch.doc.data({serverTimestamps:"estimate"});
         if(el&&x.ts&&x.ts.toMillis)el.dataset.ts=x.ts.toMillis();
-        const p=el&&el.querySelector('.poll');if(p)paintPoll(p,ch.doc.id,x);
+        const p=el&&el.querySelector('.poll');if(p)paintPoll(p,ch.doc.id,x);if(el)refreshMsg(el,x);
       }
       else if(ch.type==="removed"){
         const el=feed.querySelector('[data-id="'+ch.doc.id+'"]');
@@ -1793,7 +1834,7 @@ function toBanner(file){
     img.src=url;
   });
 }
-/* ===== zahru plus: plus/{uid} = {plan:'week'|'life', auto, paid, style}. firestore.rules checks every payment,
+/* ===== orbit plus: plus/{uid} = {plan:'week'|'life', auto, paid, style}. firestore.rules checks every payment,
    so keep these prices, the 7 days, and the style lists in step with it. */
 const PLUS_LIFE=10000,PLUS_WEEK=2000,WEEK_MS=7*864e5;
 const PLUS_FONTS=['','pacifico','lobster','caveat','orbitron','pixel','cinzel','comic','mono'];
@@ -1822,7 +1863,7 @@ function dressCard(el,s){
   el.style.setProperty('--zbg',`linear-gradient(160deg,${s.c1},${b})`);el.style.setProperty('--zfg',fg);
   el.style.setProperty('--zdim',dark?'#e2e3f2':'#2c2c3a');el.style.setProperty('--zbox',dark?'rgba(0,0,0,.34)':'rgba(255,255,255,.45)');
 }
-const plusBadge=()=>{const e=document.createElement('i');e.className='zpb';e.textContent='+';e.title='zahru plus';e.setAttribute('aria-label','zahru plus');return e};
+const plusBadge=()=>{const e=document.createElement('i');e.className='zpb';e.textContent='+';e.title='orbit plus';e.setAttribute('aria-label','orbit plus');return e};
 function dressMsg(m){
   const s=styleOf(m.dataset.uid),nm=m.querySelector('.nm');let b=m.querySelector('.who .zpb');
   setFont(nm,s);
@@ -1840,7 +1881,7 @@ function watchPlus(subs){
   subs.push(onSnapshot(collection(db,"plus"),{includeMetadataChanges:true},sn=>{
     plusM={};sn.forEach(d=>plusM[d.id]=d.data({serverTimestamps:"estimate"}));
     plusLive=!sn.metadata.fromCache&&!sn.metadata.hasPendingWrites;plusRefresh();renewPlus();
-  },e=>{console.error(e);showNote("zahru plus needs the new rules. publish them.")}));
+  },e=>{console.error(e);showNote("orbit plus needs the new rules. publish them.")}));
   const t=setInterval(()=>{const k=Object.keys(plusM).filter(isPlus).join();if(k!==watchPlus.k){watchPlus.k=k;plusRefresh()}renewPlus()},30000);
   subs.push(()=>clearInterval(t));
 }
@@ -1859,8 +1900,8 @@ async function renewPlus(){
   if(plusBusy||!plusLive||!walletLive||!d||d.plan!=='week'||!d.auto||plusOn(d))return;
   plusBusy=true;
   try{
-    if(wallet&&wallet.coins>=PLUS_WEEK){await payPlus('week');showNote("zahru plus renewed for 2,000 coins.")}
-    else{await updateDoc(doc(db,"plus",uid),{auto:false});showNote("zahru plus ended: you didn't have 2,000 coins to renew.")}
+    if(wallet&&wallet.coins>=PLUS_WEEK){await payPlus('week');showNote("orbit plus renewed for 2,000 coins.")}
+    else{await updateDoc(doc(db,"plus",uid),{auto:false});showNote("orbit plus ended: you didn't have 2,000 coins to renew.")}
   }catch(e){console.error(e)}
   plusBusy=false;
 }
@@ -1888,7 +1929,7 @@ for(const [id,plan] of [['zpWeek','week'],['zpLife','life']])$(id).onclick=async
   if(!b.dataset.sure){b.dataset.sure=1;b.textContent=plan==='week'?'tap again: 2,000 a week':'tap again: spend 10,000';setTimeout(()=>{delete b.dataset.sure;paintPlus()},4000);return}
   delete b.dataset.sure;if(!wallet||plusBusy)return;
   plusBusy=true;paintPlus();
-  try{await payPlus(plan);showNote("welcome to zahru plus.")}
+  try{await payPlus(plan);showNote("welcome to orbit plus.")}
   catch(e){console.error(e);showNote("that didn't go through. check your coins and that the new rules are published.")}
   plusBusy=false;paintPlus();
 };
@@ -1975,7 +2016,9 @@ function paintMine(){
   $('myName').textContent=name;dressName($('myName'),uid);$('mySt').textContent=userStText[uid]||(userStatus[uid]==='dnd'?'do not disturb':userStatus[uid]||'online');
   if(prof.classList.contains('open'))paintProf();
 }
+const canPin=()=>!!DMID||canDel()||rankOf(uid).toLowerCase()==='owner';
 function decorate(m){
+  const pb=m.querySelector('.pinx');if(pb)pb.hidden=!canPin();   /* ranks can load after the messages */
   const id=m.dataset.uid,key=rankOf(id),r=ranks[key],special=key!=="member"&&!!r;
   const nm=m.querySelector('.nm'),bd=m.querySelector('.rk'),del=m.querySelector('.del');
   paintAv(m.querySelector('.av'),id,nm.textContent);
@@ -2058,6 +2101,119 @@ function paintPoll(el,id,d){
   });
   const t=document.createElement('small');t.textContent=total+(total===1?' vote':' votes');el.append(t);
 }
+/* **bold** *italic* ~~strike~~ `code` ||spoiler|| @name, built as text nodes (no innerHTML) */
+function fmt(text){
+  const out=document.createDocumentFragment();
+  for(const p of text.split(/(`[^`\n]+`|\|\|[^|\n]+\|\||\*\*[^*\n]+\*\*|~~[^~\n]+~~|\*[^*\s](?:[^*\n]*[^*\s])?\*|(?<![\w@])@\w{3,20})/)){
+    if(!p)continue;
+    let tag='',cls='',t=p;
+    if(/^`.+`$/.test(p)){tag='code';t=p.slice(1,-1)}
+    else if(/^\|\|.+\|\|$/.test(p)){tag='span';cls='spoil';t=p.slice(2,-2)}
+    else if(/^\*\*.+\*\*$/.test(p)){tag='strong';t=p.slice(2,-2)}
+    else if(/^~~.+~~$/.test(p)){tag='s';t=p.slice(2,-2)}
+    else if(/^\*.+\*$/.test(p)){tag='em';t=p.slice(1,-1)}
+    else if(/^@\w{3,20}$/.test(p)){tag='span';cls='at'}
+    if(!tag){out.append(p);continue}
+    const e=document.createElement(tag);if(cls)e.className=cls;e.textContent=t;
+    if(cls==='spoil'){e.tabIndex=0;e.onclick=()=>e.classList.add('shown');e.onkeydown=k=>{if(k.key==='Enter')e.click()}}
+    out.append(e);
+  }
+  return out;
+}
+function dayMarks(){
+  let last='';
+  for(const m of feed.querySelectorAll('.msg')){
+    const day=new Date(+m.dataset.ts).toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
+    m.classList.toggle('newday',day!==last);m.dataset.day=last=day;
+  }
+}
+const REACTS=['👍','❤️','😂','😮','😢'];
+const mentionsMe=t=>{const n=(userName[uid]||'').toLowerCase();return !!n&&(String(t||'').toLowerCase().match(/@\w+/g)||[]).includes('@'+n)};
+const msgRef=id=>doc(roomCol('messages'),id);
+const change=(ref,data)=>updateDoc(ref,data).catch(e=>{console.error(e);showNote("couldn't do that. publish the new rules.")});
+function tool(label,fn){const b=document.createElement('button');b.type='button';b.className='xt';b.textContent=label;b.onclick=fn;return b}
+function extras(m,id,d,body,tools){
+  const rx=document.createElement('div');rx.className='rx';body.append(rx);
+  const pick=document.createElement('div');pick.className='pick';pick.hidden=true;body.append(pick);
+  const ref=msgRef(id);
+  REACTS.forEach(e=>pick.append(tool(e,()=>{pick.hidden=true;change(ref,{['reactions.'+uid]:e})})));
+  tools.prepend(tool('react',()=>{pick.hidden=!pick.hidden}));
+  if(d.uid===uid&&!d.poll&&d.text)tools.append(tool('edit',()=>editMsg(m,ref)));
+  const pb=tool('pin',()=>change(ref,{pin:!m._d.pin}));pb.classList.add('pinx');pb.hidden=!canPin();tools.append(pb);
+  refreshMsg(m,d);
+}
+function refreshMsg(m,d){
+  m._d=d;
+  const tx=m.querySelector('.txt');
+  if(tx&&tx.dataset.raw!==d.text){tx.dataset.raw=d.text;tx.textContent='';tx.append(fmt(d.text||''));m.classList.toggle('mention',d.uid!==uid&&(mentionsMe(d.text)||d.replyTo?.uid===uid))}
+  m.classList.toggle('edited',!!d.edited);m.classList.toggle('haspin',!!d.pin);
+  const rx=m.querySelector('.rx');if(!rx)return;rx.textContent='';
+  const all=d.reactions||{},ref=msgRef(m.dataset.id);
+  REACTS.forEach(e=>{
+    const n=Object.values(all).filter(v=>v===e).length;if(!n)return;
+    const mine=all[uid]===e,b=tool(e+' '+n,()=>change(ref,{['reactions.'+uid]:mine?deleteField():e}));
+    if(mine)b.classList.add('on');rx.append(b);
+  });
+}
+function editMsg(m,ref){
+  const tx=m.querySelector('.txt');if(!tx||m.querySelector('.ed'))return;
+  const t=document.createElement('textarea');t.className='ed';t.maxLength=500;t.value=m._d.text;
+  const done=()=>{t.remove();tx.hidden=false};
+  t.onkeydown=e=>{
+    if(e.key==='Escape'){e.stopPropagation();done()}
+    if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();const v=t.value.trim();if(v&&v!==m._d.text)change(ref,{text:v,edited:serverTimestamp()});done()}
+  };
+  tx.hidden=true;tx.after(t);t.focus();
+}
+/* unread markers for server channels, remembered on this device */
+let chLast={};
+const chKey=()=>'zchat_chseen_'+uid;
+const chSeen=()=>{try{return JSON.parse(localStorage.getItem(chKey()))||{}}catch(e){return {}}};
+function markCh(id){const s=chSeen();s[id]=chLast[id]||Date.now();try{localStorage.setItem(chKey(),JSON.stringify(s))}catch(e){}}
+const chUnread=id=>(chLast[id]||0)>(chSeen()[id]||0);
+function watchChannels(subs){
+  chLast={};
+  TEXT_CHANNELS.forEach(c=>{let first=true;subs.push(onSnapshot(query(collection(db,'rooms',c.id,'messages'),orderBy('ts'),limitToLast(1)),sn=>{
+    const init=first;first=false;
+    const doc1=sn.docs[0];if(!doc1)return;
+    const d=doc1.data({serverTimestamps:'estimate'}),t=d.ts?.toMillis?.()||0,newer=t>(chLast[c.id]||0);
+    chLast[c.id]=Math.max(t,chLast[c.id]||0);
+    const here=!DMID&&!HOME&&ROOM===c.id;
+    if(here&&!document.hidden||d.uid===uid)markCh(c.id);
+    if(!init&&newer&&!here&&d.uid!==uid&&mentionsMe(d.text)){
+      const go=()=>{$('toast').hidden=true;closePage();openChannel(c.id)};
+      if(document.hidden&&wantsNotif()&&userStatus[uid]!=='dnd')systemNotify(doc1.id,d.name,d.text,' mentioned you',go);
+      toast(doc1.id,d.name,d.text,' mentioned you in #'+c.name,go);
+    }
+    renderChans();
+  },e=>console.error(e)))});
+}
+/* pinned messages */
+$('pinBtn').onclick=async()=>{
+  const dl=$('pins'),list=dl.querySelector('div');list.textContent='loading';dl.showModal();
+  try{
+    const sn=await getDocs(query(roomCol('messages'),where('pin','==',true)));
+    list.textContent=sn.empty?'nothing pinned yet. hover a message and press pin.':'';
+    sn.forEach(x=>{const d=x.data(),p=document.createElement('p'),n=document.createElement('b');n.textContent=d.name+': ';p.append(n,d.text||'[attachment]');list.append(p)});
+  }catch(e){console.error(e);list.textContent="couldn't load pins."}
+};
+/* @mention autocomplete */
+(()=>{
+  const bx=$('box'),menu=$('ac');
+  const hide=()=>{menu.hidden=true};
+  const choose=n=>{const i=bx.selectionStart,head=bx.value.slice(0,i).replace(/@\w*$/,'@'+n+' ');bx.value=head+bx.value.slice(i);bx.setSelectionRange(head.length,head.length);hide();bx.focus();bx.dispatchEvent(new Event('input',{bubbles:true}))};
+  bx.addEventListener('input',()=>{
+    const q=bx.value.slice(0,bx.selectionStart).match(/(?:^|\s)@(\w*)$/);menu.textContent='';
+    if(!q)return hide();
+    Object.entries(userName).filter(([id,n])=>id!==uid&&n&&n.toLowerCase().startsWith(q[1].toLowerCase())).slice(0,6).forEach(([,n])=>menu.append(tool('@'+n,()=>choose(n))));
+    menu.hidden=!menu.children.length;
+  });
+  bx.addEventListener('keydown',e=>{
+    if(menu.hidden)return;
+    if(e.key==='Tab'||e.key==='Enter'){e.preventDefault();e.stopImmediatePropagation();menu.firstChild.click()}
+    else if(e.key==='Escape'){e.stopImmediatePropagation();hide()}
+  },true);
+})();
 function add(id,d,delay=0,live=false,still=false){
   $('empty')?.remove();
   lastTop=feed.scrollTop;
@@ -2090,7 +2246,9 @@ function add(id,d,delay=0,live=false,still=false){
     const a=document.createElement('a');a.className='fileLink';a.href=d.file.data;a.download=String(d.file.name);a.textContent=String(d.file.name);b.append(a);
   }
   if(Array.isArray(d.poll)){const p=document.createElement('div');p.className='poll';paintPoll(p,id,d);b.append(p)}
-  else if(d.text)b.append(document.createTextNode(d.text));
+  else if(d.text){const tx=document.createElement('span');tx.className='txt';tx.append(fmt(d.text));b.append(tx);
+    const mine=(userName[uid]||'').toLowerCase();
+    if(!me&&mine&&(d.text.toLowerCase().match(/@\w+/g)||[]).includes('@'+mine))m.classList.add('mention');}
   const tools=document.createElement('div');tools.className='tools';
   const rp=document.createElement('button');rp.type='button';rp.className='rp';rp.innerHTML=IC.reply;rp.title='reply';rp.setAttribute('aria-label','reply');
   rp.onclick=()=>startReply(id,d.name,d.uid,d.text||(d.image?'[image]':d.file?'[file]':''));
@@ -2098,10 +2256,10 @@ function add(id,d,delay=0,live=false,still=false){
   del.onclick=()=>deleteDoc(doc(roomCol("messages"),id)).catch(e=>{console.error(e);showNote("couldn't delete that message.")});
   tools.append(rp,del);bl.append(b,tools);
   if(delay)m.style.animationDelay=delay+'ms';
-  body.append(w,bl);
+  body.append(w,bl);extras(m,id,d,body,tools);
   if(me){const rr=document.createElement('div');rr.className='rr';rr.hidden=true;body.append(rr)}
   m.append(av,body);
-  feed.insertBefore(m,[...feed.querySelectorAll('.msg')].find(x=>+x.dataset.ts>+m.dataset.ts)||null);decorate(m);if(rt&&rt.id)m.dataset.reply='1';regroup();
+  feed.insertBefore(m,[...feed.querySelectorAll('.msg')].find(x=>+x.dataset.ts>+m.dataset.ts)||null);decorate(m);if(rt&&rt.id)m.dataset.reply='1';regroup();dayMarks();
   if(live)window.dispatchEvent(new CustomEvent('nebula-pulse',{detail:me?1:.7}));
   follow(live);
 }
@@ -3189,7 +3347,7 @@ function renderChans(){
   $('chbtn').classList.toggle('unread',unDm.length>0);
   $('dmCount').hidden=!unDm.length;$('dmCount').textContent=unDm.length;
   $('dmHome').classList.toggle('on',inDms);$('srvBtn').classList.toggle('on',!inDms);
-  $('sideTitle').textContent=inDms?'direct messages':'zahru chat';
+  $('sideTitle').textContent=inDms?'direct messages':'orbit';
   if(inDms){
     ['shop','quests'].forEach(t=>{const b=document.createElement('button');b.type='button';b.className='ch'+(hub===t?' on':'');b.textContent=t;b.dataset.ic=t;b.onclick=()=>openHub(t);L.append(b)});
     {const n=Object.values(friends).filter(f=>f.status==='pending'&&f.from!==uid).length,b=document.createElement('button');b.type='button';b.className='ch'+(n?' unread':'');b.textContent='friends'+(n?' ('+n+' new)':'');b.dataset.ic='friends';b.onclick=()=>openFr();L.append(b)}
@@ -3204,7 +3362,7 @@ function renderChans(){
     });
   }else{
     sec('text channels');
-    TEXT_CHANNELS.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='ch'+(c.id===ROOM?' on':'');b.textContent='# '+c.name;b.onclick=()=>openChannel(c.id);L.append(b)});
+    TEXT_CHANNELS.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='ch'+(c.id===ROOM?' on':'');b.textContent='# '+c.name;if(c.id!==ROOM&&chUnread(c.id))b.classList.add('unread');b.onclick=()=>openChannel(c.id);L.append(b)});
     sec('voice channels');
     VOICE_CHANNELS.forEach(c=>{
       const live=Object.entries(vcRoster[c.id]||{}).filter(([,r])=>fresh(r));
@@ -3578,7 +3736,7 @@ renderChans();
 /* ---------- Auto-update: compare the page this site is serving now with what it
    served when this tab loaded. Checked every five minutes while visible and when
    you switch back to the tab. Never reloads while you're typing, in a call, or
-   the tab is hidden. A "zahru chat updated" toast shows after the reload. ---------- */
+   the tab is hidden. A "orbit updated" toast shows after the reload. ---------- */
 (()=>{
   const CHECK_INTERVAL = 5 * 60 * 1000;
   const QUIET = 60 * 1000;            // never auto-reload twice within a minute
@@ -3631,7 +3789,7 @@ renderChans();
   if(!sessionStorage.getItem('zu:updated'))return;
   sessionStorage.removeItem('zu:updated');
   const toast=document.createElement('div');
-  toast.textContent='zahru chat updated';
+  toast.textContent='orbit updated';
   toast.style.cssText='position:fixed;bottom:12px;left:50%;transform:translateX(-50%);'+
     'background:rgba(0,0,0,.72);color:#eceeff;padding:8px 16px;border-radius:999px;'+
     'font-size:14px;font-family:Outfit,"Segoe UI",system-ui,sans-serif;z-index:10000;'+
@@ -3639,6 +3797,17 @@ renderChans();
   document.body.appendChild(toast);
   setTimeout(()=>{toast.style.opacity=0;setTimeout(()=>toast.remove(),500);},2500);
 })();
+</script>
+<dialog id="pins" aria-label="pinned messages"><div></div><form method="dialog"><button>close</button></form></dialog>
+<dialog id="qs" aria-label="quick switcher"><input placeholder="jump to a channel or chat" aria-label="search"><div></div></dialog>
+<script>
+/* ctrl/cmd+K quick switcher: reuses the channel list buttons */
+(()=>{const d=document.getElementById('qs'),i=d.querySelector('input'),l=d.querySelector('div');
+const draw=()=>{l.textContent='';for(const src of document.querySelectorAll('#chList .ch')){if(!src.textContent.toLowerCase().includes(i.value.toLowerCase()))continue;
+const b=document.createElement('button');b.type='button';b.textContent=src.textContent;b.onclick=()=>{d.close();src.click()};l.append(b)}};
+i.oninput=draw;i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();l.firstChild?.click()}};
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&document.getElementById('chList')?.children.length){e.preventDefault();if(!d.open){i.value='';draw();d.showModal()}}});
+d.onclick=e=>{if(e.target===d)d.close()};})();
 </script>
 </body>
 </html>

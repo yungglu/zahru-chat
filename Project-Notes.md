@@ -1,12 +1,12 @@
-# Project notes: zahru chat, VUS chat, MZK and MZK Player
+# Project notes: orbit, VUS chat, MZK and MZK Player
 
-One combined reference for all of the projects. Last updated 2026-12-28 (zahru plus).
+One combined reference for all of the projects. Last updated 2026-12-28 (orbit plus).
 
 **Contents**
 
 - [How this file is kept up to date](#how-this-file-is-kept-up-to-date)
 - [Projects at a glance](#projects-at-a-glance)
-- [Part A: zahru chat](#part-a-zahru-chat)
+- [Part A: orbit](#part-a-orbit)
 - [Part B: VUS chat, MZK and MZK Player](#part-b-vus-chat-mzk-and-mzk-player)
 - [Part C: Where the older notes disagree](#part-c-where-the-older-notes-disagree)
 - [Part D: Change log](#part-d-change-log)
@@ -23,16 +23,16 @@ One combined reference for all of the projects. Last updated 2026-12-28 (zahru p
 
 | Project | What it is | Firebase project | Where |
 |---|---|---|---|
-| **zahru chat** | Single-file realtime chat room, black starry look. Accounts, ranks, replies, Last.fm, notifications, ban and mute. | `zahruchat` | `index.html` (own hosting) |
+| **orbit** | Single-file realtime chat room, black starry look. Accounts, ranks, replies, Last.fm, notifications, ban and mute. | `zahruchat` | `index.html` (own hosting) |
 | **VUS D.C** | Browser chat and DM app: chat, channels, DMs, shop, crates, coins, quests, 1v1 games, bot practice. Plain HTML/JS/CSS, Firebase Realtime Database, small Vercel API. | `vus-dc` (split with `vus-chatz` started, not live) | GitHub `Cra-Z-Gaming/VUS`, folder `Chat-DM/` |
 | **MZK** | Single-file web music player. Streams songs from a GitHub repo, optional accounts and sync. | `mzk-playa` | GitHub `Cra-Z-Gaming/VUS`, path `Apps/MZK`; music in `Cra-Z-Gaming/mzk` |
 | **MZK Player** | Second, custom single-file player using MZK's library and publishing "now playing" to VUS chat. | `mzk-playa` | `MZK-Player.html` |
 
-How VUS, MZK and MZK Player connect: MZK and MZK Player write the current song to the MZK Firestore. VUS chat only reads it. zahru chat is separate and shares nothing with them.
+How VUS, MZK and MZK Player connect: MZK and MZK Player write the current song to the MZK Firestore. VUS chat only reads it. orbit is separate and shares nothing with them.
 
 ---
 
-# Part A: zahru chat
+# Part A: orbit
 
 A single-file realtime chat site with an OLED-black starry look ("a quiet room under the stars"), built on Firebase Authentication and Cloud Firestore.
 
@@ -58,8 +58,8 @@ If you add a Last.fm API key to `index.html`, paste it again into each new versi
 
 ## A3. Features
 
-**Layout (Discord style, zahru colours)**
-- Far-left rail with two buttons: **direct messages** (badge counts unread chats) and **zahru chat** (the server).
+**Layout (Discord style, orbit colours)**
+- Far-left rail with two buttons: **direct messages** (badge counts unread chats) and **orbit** (the server).
 - Next column: the channel list in the server, or your conversation list in direct messages. Your avatar, name and status sit at the bottom; click them to open your profile page, or the gear for settings. The voice panel sits above it and stays visible in both sections.
 - Top bar: channel or person name, connection status, call button (DMs only), announcements, **manage** (the rank members panel) and **online** (shows or hides the member list). Direct messages have no member list.
 - Messages are flat rows, everyone on the left, with name and time. Messages from the same person within 7 minutes are grouped, and replies always show the name. Reply and delete appear on hover.
@@ -70,7 +70,7 @@ If you add a Last.fm API key to `index.html`, paste it again into each new versi
 - Pure `#000` background, three-layer twinkling starfield with mouse and tilt parallax, shooting stars, spring animations.
 - **Heavy motion:** slam-in messages, bouncy popups and panels, list staggers on view switches, press ripples, a particle burst on send, drifting aurora, floating and pulsing accents. CSS block headed `HEAVY MOTION` plus one small script at the end of `index.html`. Off in low-end mode (devices reporting 4 or fewer cores or 4 GB or less, or slow frames) and with "reduce motion"; paused in hidden tabs.
 - The sky flares and a ripple fires when messages are sent or received. It lightens itself on slow devices and respects "reduce motion".
-- "zahru chat" wordmark with a twinkling star logo. The UI is lowercase; people's own messages stay as typed.
+- "orbit" wordmark with a twinkling star logo. The UI is lowercase; people's own messages stay as typed.
 
 **Chat**
 - Realtime messages, last 50 loaded, max 500 characters, grouped by sender.
@@ -109,8 +109,8 @@ If you add a Last.fm API key to `index.html`, paste it again into each new versi
 
 - Shop and quests are separate views, listed in the direct messages sidebar. Owners add and remove quests on the quests view (`quests/{id}`: label, type, goal, pay; daily) and give or take coins from a profile card.
 
-**zahru plus**
-- Settings tab "zahru plus" for buying. The style controls sit on the profile page (saved with "save profile") and are locked for non-members. 10,000 coins once, or 2,000 coins for 7 days. Perks: full profile colour or gradient, name font, a side tab on their messages (orange; with a rank it is the rank colour, further left and longer), a + badge by the name.
+**orbit plus**
+- Settings tab "orbit plus" for buying. The style controls sit on the profile page (saved with "save profile") and are locked for non-members. 10,000 coins once, or 2,000 coins for 7 days. Perks: full profile colour or gradient, name font, a side tab on their messages (orange; with a rank it is the rank colour, further left and longer), a + badge by the name.
 - Weekly renews the next time the member opens the chat after the 7 days. Access ends on time either way. Under 2,000 coins: access ends and renewal turns off, so there's no surprise charge later. Missed weeks aren't charged. Renewal can be stopped in the tab. Upgrading to lifetime gives no refund for the week left.
 - Data: `plus/{uid}` = {`plan` week or life, `auto`, `paid`, `style`}. Prices and style lists are in both `index.html` and the rules.
 - Publish the new `firestore.rules`, or buying won't work. The rules changes have not been run against Firebase yet.
@@ -203,7 +203,7 @@ The current rules file is the source of truth; this is what it does.
 
 ### Current `firestore.rules`
 
-Full file as of 2026-12-28 (adds zahru plus). Paste it into Firestore Database, Rules, and Publish. It replaces everything there. Rules contain no secrets.
+Full file as of 2026-12-28 (adds orbit plus). Paste it into Firestore Database, Rules, and Publish. It replaces everything there. Rules contain no secrets.
 
 ```
 rules_version = '2';
@@ -419,11 +419,11 @@ service cloud.firestore {
         && request.resource.data.coins is int && request.resource.data.coins >= 0;
       allow create: if isMe(userId) && earn(emptyWallet());
       allow update: if isMe(userId) && (earn(resource.data) || claim() || buy());
-      // paying for zahru plus (only together with the matching plus/{uid} write)
+      // paying for orbit plus (only together with the matching plus/{uid} write)
       allow update: if isMe(userId) && plusPay(userId);
     }
 
-    // ---- zahru plus: 10000 coins once, or 2000 coins for 7 days (keep in step with index.html) ----
+    // ---- orbit plus: 10000 coins once, or 2000 coins for 7 days (keep in step with index.html) ----
     function plusPrice(plan) { return plan == 'life' ? 10000 : 2000; }
     function plusPay(id) {
       let p = getAfter(/databases/$(database)/documents/plus/$(id)).data;
@@ -1024,9 +1024,9 @@ One self-contained file, about 31 KB, no build step.
 
 # Part C: Where the older notes disagree
 
-There were two earlier zahru chat notes files. Where they differed from the current app, this file follows the current app. Differences, in case you see them elsewhere:
+There were two earlier orbit notes files. Where they differed from the current app, this file follows the current app. Differences, in case you see them elsewhere:
 
-| Topic | Older zahru notes | Current |
+| Topic | Older orbit notes | Current |
 |---|---|---|
 | `presence/{uid}` fields | `online`, `ts`, heartbeat 30 s | `ts`, `idle`, `off`, heartbeat 40 s |
 | Closed browser shows offline | about 90 s | about 110 s |
@@ -1046,49 +1046,50 @@ Newest first.
 
 | Date | Project | What changed |
 |---|---|---|
-| 2026-12-28 | zahru chat | Offline members are in their own collapsible group, open by default. |
-| 2026-12-28 | zahru chat | Removed the plus message box colours; plus messages now have a side tab. No rules change. |
-| 2026-12-28 | zahru chat | Plus message boxes sit inline and join up for a run of messages. Added an owner rule for rank changes. Cause of the permission-denied error: `ranks/owner` `level` was the text "10000 " (trailing space); set it to the number 10000 in the console. Publish the new `firestore.rules`. |
-| 2026-12-28 | zahru chat | zahru plus style controls moved into the profile page, locked for non-members; plus tab restyled to match the other tabs. |
-| 2026-12-28 | zahru chat | zahru plus: settings tab, 10,000 coins once or 2,000 a week, profile colours, name fonts, priority message box, + badge. Publish the new `firestore.rules`. |
-| 2026-12-28 | zahru chat | Plus button opens a menu (send a file, make a poll). Files up to 200 KB, stored in the message. Publish the new `firestore.rules`. |
-| 2026-12-28 | zahru chat | 16 animated shop items; low-effects and reduced motion keep them still. Publish the new `firestore.rules`. |
-| 2026-12-28 | zahru chat | 20 new shop items (rings, nameplates, collectibles) and five rarities. Publish the new `firestore.rules`. |
-| 2026-12-28 | zahru chat | Full profile is two columns on wide screens and has a stats block. |
-| 2026-12-28 | zahru chat | Inventory showcase (`showcases/{uid}`), time online (`timespent/{uid}`), small profile card before the full profile. Publish the new `firestore.rules`. |
-| 2026-12-28 | zahru chat | Friends now opens inline in the main area, with online/all/requests/add/new group tabs, search, avatars, status, profile on click, Esc to close. |
-| 2026-12-28 | zahru chat | Icons on the friends, shop and quests tabs in DMs; friends window got a header with a close icon and tidier spacing. |
-| 2026-12-28 | zahru chat | SVG icons on text buttons, as CSS masks at the end of the style block so label changes keep the icon. Only `index.html` changed. |
-| 2026-12-22 | zahru chat | Songs refresh about every 15 to 20 s, including the profile preview; added the design-language CSS fixes. Only `index.html` changed. |
-| 2026-12-22 | zahru chat | ListenBrainz now playing (`users/{uid}.lbz`, no key; used before Last.fm). `index.html` and rules changed. Not tested live. Last.fm API keys now need Last.fm Pro. |
-| 2026-12-22 | zahru chat | Profile preview moved to a sticky right column (below the form under 960 px). Only `index.html` changed. |
-| 2026-12-22 | zahru chat | Avatar overlaps the banner; profile editor has a live card and member list preview. Decoration and nameplate now apply on save profile. Only `index.html` changed. Syntax checked only. |
-| 2026-12-22 | zahru chat | Four new avatar decorations, six nameplates, shop previews; member list now refreshes when a decoration changes. `index.html` and rules changed. Not tested in real Firebase. |
-| 2026-12-22 | zahru chat | More settings (accent, text size, clock, calm mode, spell check, blur images, popup sound, resets), keyboard shortcuts, jump to latest button. Only `index.html` changed; no rules change. Syntax checked only. |
-| 2026-12-22 | zahru chat | UI fixes: styled the shop, quest, add quest, banner, give coins buttons and decoration picker; give coins box no longer clipped; poll button aligned; no box outline in the message field; narrow phone header, message bar and call box; solid side panels on phones. Only `index.html` changed. Checked against a stand-in Firebase. |
-| 2026-12-22 | zahru chat | Heavy animations everywhere, keeping the low-end, reduce-motion and hidden-tab savings. Only `index.html` changed; no rules change. Checked in a local browser without Firebase. |
-| 2026-12-22 | zahru chat | Separate shop and quests views in the direct messages section; owner quests and coin grants. Rules and `index.html` changed. Not tested in real Firebase. |
-| 2026-12-22 | zahru chat | Coins, daily quests and a decoration shop. Rules and `index.html` changed. Not tested in real Firebase. |
-| 2026-12-22 | zahru chat | Profile banners and avatar decorations. Rules and `index.html` changed. Not tested in real Firebase. |
-| 2026-12-22 | zahru chat | Polls, 7-day cleanup of channel messages (not DMs), lower Firebase usage. Rules and `index.html` changed. Not tested in real Firebase. |
-| 2026-12-22 | zahru chat | Ban and mute now delete the member's channel messages (not DMs) and hide them from member lists (`hidden/{uid}`); muted list with unmute in the members panel. Alt detection by browser (`deviceLinks/{uid}_{device}`): your own profile page lists accounts used on this device, owners see possible alts on profile cards. Rules changed. Not tested in real Firebase. |
-| 2026-12-22 | zahru chat | Bug fixes: added rules for DM calls and read receipts; message order after deletes; mute and ban now end voice and calls; failed sends keep the draft; attached image no longer carries to another chat; ban cancel and double answer fixed. Rules and `index.html` both changed. Not tested in real Firebase. |
-| 2026-12-22 | zahru chat | Your profile is now its own page, separate from the popup card, with a new settings tab (enter to send, compact messages, member list, starfield, reply notifications) and a gear button next to your name. Only `index.html` changed; no rules change. Checked in a simulated Firebase. |
-| 2026-12-22 | zahru chat | Discord-style layout keeping the black starry look: left rail, channel column with user panel, top bar, flat left-aligned messages with times, toggleable member list. Direct messages moved to their own section, separate from channels. Only `index.html` changed; no rules change. Checked in a simulated Firebase, not the real one. |
-| 2026-12-18 | zahru chat | Direct messages (`dms/{pair}` with messages and typing, unread dots, profile "send a message" button, popup for DMs in other chats). Announcements popup that opens on every page load, plus a megaphone button in the header. Maintenance mode switch that blocks sign-in without deleting saved logins. Both settings live in the `window.ZC` block at the top of `index.html`. Rules: `dms/...` added, `validMsg()` shared by channels and DMs. |
-| 2026-12-19 | zahru chat | Ban now deletes the member's profile and presence (they vanish from all lists) while keeping the sign-in record so the banned screen shows. Banned list with unban in the members panel. Online list shows all members grouped by rank, offline dimmed. Rules: owner delete of banned users/presence, `name` on moderation. |
-| 2026-12-18 | zahru chat | Emoji and glyph icons replaced with flat inline SVG line icons (the `IC` table near the top of the script). |
-| 2026-12-18 | zahru chat | Channels sidebar (text and voice), WebRTC voice chat with Firestore signaling, resizable sidebars and voice panel. Rules extended with `voice/...`. |
-| 2026-12-18 | zahru chat | Image support: + button in the composer, paste support, preview chip, full screen viewer. Rules updated (`image` field, `validImage`). Login tagline is now the `LOGIN_TAGLINE` string. |
-| 2026-12-18 | All | Combined the zahru chat notes (two files) and the VUS, MZK and MZK Player compendium into this single file. |
+| 2026-12-31 | orbit | Renamed from zahru chat: name and cache name only; star logo and icons kept. Firebase project `zahruchat`, sign-in domain and saved-setting keys unchanged. |
+| 2026-12-28 | orbit | Offline members are in their own collapsible group, open by default. |
+| 2026-12-28 | orbit | Removed the plus message box colours; plus messages now have a side tab. No rules change. |
+| 2026-12-28 | orbit | Plus message boxes sit inline and join up for a run of messages. Added an owner rule for rank changes. Cause of the permission-denied error: `ranks/owner` `level` was the text "10000 " (trailing space); set it to the number 10000 in the console. Publish the new `firestore.rules`. |
+| 2026-12-28 | orbit | orbit plus style controls moved into the profile page, locked for non-members; plus tab restyled to match the other tabs. |
+| 2026-12-28 | orbit | orbit plus: settings tab, 10,000 coins once or 2,000 a week, profile colours, name fonts, priority message box, + badge. Publish the new `firestore.rules`. |
+| 2026-12-28 | orbit | Plus button opens a menu (send a file, make a poll). Files up to 200 KB, stored in the message. Publish the new `firestore.rules`. |
+| 2026-12-28 | orbit | 16 animated shop items; low-effects and reduced motion keep them still. Publish the new `firestore.rules`. |
+| 2026-12-28 | orbit | 20 new shop items (rings, nameplates, collectibles) and five rarities. Publish the new `firestore.rules`. |
+| 2026-12-28 | orbit | Full profile is two columns on wide screens and has a stats block. |
+| 2026-12-28 | orbit | Inventory showcase (`showcases/{uid}`), time online (`timespent/{uid}`), small profile card before the full profile. Publish the new `firestore.rules`. |
+| 2026-12-28 | orbit | Friends now opens inline in the main area, with online/all/requests/add/new group tabs, search, avatars, status, profile on click, Esc to close. |
+| 2026-12-28 | orbit | Icons on the friends, shop and quests tabs in DMs; friends window got a header with a close icon and tidier spacing. |
+| 2026-12-28 | orbit | SVG icons on text buttons, as CSS masks at the end of the style block so label changes keep the icon. Only `index.html` changed. |
+| 2026-12-22 | orbit | Songs refresh about every 15 to 20 s, including the profile preview; added the design-language CSS fixes. Only `index.html` changed. |
+| 2026-12-22 | orbit | ListenBrainz now playing (`users/{uid}.lbz`, no key; used before Last.fm). `index.html` and rules changed. Not tested live. Last.fm API keys now need Last.fm Pro. |
+| 2026-12-22 | orbit | Profile preview moved to a sticky right column (below the form under 960 px). Only `index.html` changed. |
+| 2026-12-22 | orbit | Avatar overlaps the banner; profile editor has a live card and member list preview. Decoration and nameplate now apply on save profile. Only `index.html` changed. Syntax checked only. |
+| 2026-12-22 | orbit | Four new avatar decorations, six nameplates, shop previews; member list now refreshes when a decoration changes. `index.html` and rules changed. Not tested in real Firebase. |
+| 2026-12-22 | orbit | More settings (accent, text size, clock, calm mode, spell check, blur images, popup sound, resets), keyboard shortcuts, jump to latest button. Only `index.html` changed; no rules change. Syntax checked only. |
+| 2026-12-22 | orbit | UI fixes: styled the shop, quest, add quest, banner, give coins buttons and decoration picker; give coins box no longer clipped; poll button aligned; no box outline in the message field; narrow phone header, message bar and call box; solid side panels on phones. Only `index.html` changed. Checked against a stand-in Firebase. |
+| 2026-12-22 | orbit | Heavy animations everywhere, keeping the low-end, reduce-motion and hidden-tab savings. Only `index.html` changed; no rules change. Checked in a local browser without Firebase. |
+| 2026-12-22 | orbit | Separate shop and quests views in the direct messages section; owner quests and coin grants. Rules and `index.html` changed. Not tested in real Firebase. |
+| 2026-12-22 | orbit | Coins, daily quests and a decoration shop. Rules and `index.html` changed. Not tested in real Firebase. |
+| 2026-12-22 | orbit | Profile banners and avatar decorations. Rules and `index.html` changed. Not tested in real Firebase. |
+| 2026-12-22 | orbit | Polls, 7-day cleanup of channel messages (not DMs), lower Firebase usage. Rules and `index.html` changed. Not tested in real Firebase. |
+| 2026-12-22 | orbit | Ban and mute now delete the member's channel messages (not DMs) and hide them from member lists (`hidden/{uid}`); muted list with unmute in the members panel. Alt detection by browser (`deviceLinks/{uid}_{device}`): your own profile page lists accounts used on this device, owners see possible alts on profile cards. Rules changed. Not tested in real Firebase. |
+| 2026-12-22 | orbit | Bug fixes: added rules for DM calls and read receipts; message order after deletes; mute and ban now end voice and calls; failed sends keep the draft; attached image no longer carries to another chat; ban cancel and double answer fixed. Rules and `index.html` both changed. Not tested in real Firebase. |
+| 2026-12-22 | orbit | Your profile is now its own page, separate from the popup card, with a new settings tab (enter to send, compact messages, member list, starfield, reply notifications) and a gear button next to your name. Only `index.html` changed; no rules change. Checked in a simulated Firebase. |
+| 2026-12-22 | orbit | Discord-style layout keeping the black starry look: left rail, channel column with user panel, top bar, flat left-aligned messages with times, toggleable member list. Direct messages moved to their own section, separate from channels. Only `index.html` changed; no rules change. Checked in a simulated Firebase, not the real one. |
+| 2026-12-18 | orbit | Direct messages (`dms/{pair}` with messages and typing, unread dots, profile "send a message" button, popup for DMs in other chats). Announcements popup that opens on every page load, plus a megaphone button in the header. Maintenance mode switch that blocks sign-in without deleting saved logins. Both settings live in the `window.ZC` block at the top of `index.html`. Rules: `dms/...` added, `validMsg()` shared by channels and DMs. |
+| 2026-12-19 | orbit | Ban now deletes the member's profile and presence (they vanish from all lists) while keeping the sign-in record so the banned screen shows. Banned list with unban in the members panel. Online list shows all members grouped by rank, offline dimmed. Rules: owner delete of banned users/presence, `name` on moderation. |
+| 2026-12-18 | orbit | Emoji and glyph icons replaced with flat inline SVG line icons (the `IC` table near the top of the script). |
+| 2026-12-18 | orbit | Channels sidebar (text and voice), WebRTC voice chat with Firestore signaling, resizable sidebars and voice panel. Rules extended with `voice/...`. |
+| 2026-12-18 | orbit | Image support: + button in the composer, paste support, preview chip, full screen viewer. Rules updated (`image` field, `validImage`). Login tagline is now the `LOGIN_TAGLINE` string. |
+| 2026-12-18 | All | Combined the orbit notes (two files) and the VUS, MZK and MZK Player compendium into this single file. |
 | 2026-12-18 | MZK Player | `MZK-Player.html` added, publishes now playing to VUS using the same documents as MZK. Not tested live. |
 | 2026-12-04 | VUS | `HANDOFF.md` log runs through this date. Database split and several features still unverified (see B2). |
 | 2026-12-03 | VUS | `showListening` boolean rule added to `vus-dm-rules.json`. |
-| 2026-11-29 | zahru chat | Ban and mute for owners (`moderation/{uid}`, rules enforce it). Owner tools on a member's profile card. |
-| 2026-11-29 | zahru chat | Rules and page now treat rank `level` and `canManage`/`canDelete` typed as text the same way. Rank error now shows Firebase's code. |
-| 2026-11-29 | zahru chat | Combined into one `index.html`; `sw.js` no longer needed. Font changed to Outfit. Android system alerts dropped. |
-| 2026-11-29 | zahru chat | Reply notifications (title count, browser alert, in-chat popup). New `firestore.rules` written, adding bio, status and Last.fm fields, presence, and username checks. |
-| 2026-11-29 | zahru chat | Auto scroll fixed. Last.fm now playing added (sidebar and profile card). |
-| 2026-12-27 | zahru chat | fixed the auto-update reloading over and over. It now compares the served page with what the tab first loaded (no GitHub API), and `sw.js` (cache v3) no longer answers that check from cache. `sw.js` is still used by `index.html`. |
-| 2026-12-27 | zahru chat | Added friends (`friends/{pair}`, request and accept) and group chats (`groups/{id}`, 10 people max, members add their own friends, owner can remove or delete). `index.html` only, not `mobile.html`. Publish the new `firestore.rules`. |
-| 2026-12-27 | zahru chat | Added the forcefield (friends window): opt-in nearby add using `nearby/{uid}` rough grid squares, closes after 2 minutes. Publish the new `firestore.rules`. |
+| 2026-11-29 | orbit | Ban and mute for owners (`moderation/{uid}`, rules enforce it). Owner tools on a member's profile card. |
+| 2026-11-29 | orbit | Rules and page now treat rank `level` and `canManage`/`canDelete` typed as text the same way. Rank error now shows Firebase's code. |
+| 2026-11-29 | orbit | Combined into one `index.html`; `sw.js` no longer needed. Font changed to Outfit. Android system alerts dropped. |
+| 2026-11-29 | orbit | Reply notifications (title count, browser alert, in-chat popup). New `firestore.rules` written, adding bio, status and Last.fm fields, presence, and username checks. |
+| 2026-11-29 | orbit | Auto scroll fixed. Last.fm now playing added (sidebar and profile card). |
+| 2026-12-27 | orbit | fixed the auto-update reloading over and over. It now compares the served page with what the tab first loaded (no GitHub API), and `sw.js` (cache v3) no longer answers that check from cache. `sw.js` is still used by `index.html`. |
+| 2026-12-27 | orbit | Added friends (`friends/{pair}`, request and accept) and group chats (`groups/{id}`, 10 people max, members add their own friends, owner can remove or delete). `index.html` only, not `mobile.html`. Publish the new `firestore.rules`. |
+| 2026-12-27 | orbit | Added the forcefield (friends window): opt-in nearby add using `nearby/{uid}` rough grid squares, closes after 2 minutes. Publish the new `firestore.rules`. |

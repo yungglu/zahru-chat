@@ -1,6 +1,6 @@
 {
-  "name": "zahru chat",
-  "short_name": "zahru",
+  "name": "orbit",
+  "short_name": "orbit",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#000000",

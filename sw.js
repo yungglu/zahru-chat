@@ -1,8 +1,8 @@
-/* Simple service worker for zahru chat — caches the shell so it loads instantly on revisit
-   Works in Safari's web app mode and regular browsing. Bumped to v2 with network-first navigation
+/* Simple service worker for orbit — caches the shell so it loads instantly on revisit
+   Works in Safari's web app mode and regular browsing. Renamed to orbit with network-first navigation
    and auto-update integration via GitHub API.
 */
-const CACHE = 'zahru-chat-v2';
+const CACHE = 'orbit-v1';
 const SHELL = [
   './index.html',
   './manifest.json',

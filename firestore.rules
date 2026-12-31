@@ -211,11 +211,11 @@ service cloud.firestore {
         && request.resource.data.coins is int && request.resource.data.coins >= 0;
       allow create: if isMe(userId) && earn(emptyWallet());
       allow update: if isMe(userId) && (earn(resource.data) || claim() || buy());
-      // paying for zahru plus (only together with the matching plus/{uid} write)
+      // paying for orbit plus (only together with the matching plus/{uid} write)
       allow update: if isMe(userId) && plusPay(userId);
     }
 
-    // ---- zahru plus: 10000 coins once, or 2000 coins for 7 days (keep in step with index.html) ----
+    // ---- orbit plus: 10000 coins once, or 2000 coins for 7 days (keep in step with index.html) ----
     function plusPrice(plan) { return plan == 'life' ? 10000 : 2000; }
     function plusPay(id) {
       let p = getAfter(/databases/$(database)/documents/plus/$(id)).data;
@@ -310,9 +310,10 @@ service cloud.firestore {
     match /rooms/{room}/messages/{messageId} {
       allow read: if active();
       allow create: if active() && !muted() && validMsg();
-      allow update: if active() && !muted() && validVote();
+      allow update: if active() && !muted() && (validVote() || validEdit() || validReact()
+        || (validPin() && (canI('canDelete') || isOwner())));
       // anyone may clear channel messages older than 7 days (keep in step with MSG_DAYS in index.html)
-      allow delete: if active() && (resource.data.ts < request.time - duration.value(7, 'd')
+      allow delete: if active() && ((resource.data.ts < request.time - duration.value(7, 'd') && resource.data.get('pin', false) != true)
         || canI('canDelete')
         || (isOwner() && !targetIsOwner(resource.data.uid)
             && exists(/databases/$(database)/documents/moderation/$(resource.data.uid))
@@ -358,6 +359,26 @@ service cloud.firestore {
         && v.diff(resource.data.votes).affectedKeys().hasOnly([request.auth.uid])
         && (!(request.auth.uid in v) || (v[request.auth.uid] is int
             && v[request.auth.uid] >= 0 && v[request.auth.uid] < resource.data.poll.size()));
+    }
+
+    // edit your own message
+    function validEdit() {
+      let d = request.resource.data;
+      return resource.data.uid == request.auth.uid && !('poll' in resource.data)
+        && d.diff(resource.data).affectedKeys().hasOnly(['text', 'edited'])
+        && d.text is string && d.text.size() > 0 && d.text.size() <= 500
+        && d.edited == request.time;
+    }
+    // one reaction each, only your own
+    function validReact() {
+      let now = request.resource.data.get('reactions', {});
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions'])
+        && now.diff(resource.data.get('reactions', {})).affectedKeys().hasOnly([request.auth.uid])
+        && (!(request.auth.uid in now) || now[request.auth.uid] in ['👍', '❤️', '😂', '😮', '😢']);
+    }
+    function validPin() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['pin'])
+        && request.resource.data.pin is bool;
     }
 
     // chat images are resized in the page and stored as a jpeg data URL (keep in step with IMG_MAX in index.html)
@@ -438,7 +459,7 @@ service cloud.firestore {
     match /dms/{pair}/messages/{messageId} {
       allow read: if inDm(pair);
       allow create: if inDm(pair) && !muted() && validMsg();
-      allow update: if inDm(pair) && !muted() && validVote();
+      allow update: if inDm(pair) && !muted() && (validVote() || validEdit() || validReact() || validPin());
       // you can delete your own dm messages, nobody else's
       allow delete: if inDm(pair) && resource.data.uid == request.auth.uid;
     }
@@ -530,7 +551,7 @@ service cloud.firestore {
     match /groups/{gid}/messages/{messageId} {
       allow read: if inGroup(gid);
       allow create: if inGroup(gid) && !muted() && validMsg();
-      allow update: if inGroup(gid) && !muted() && validVote();
+      allow update: if inGroup(gid) && !muted() && (validVote() || validEdit() || validReact() || validPin());
       allow delete: if inGroup(gid) && resource.data.uid == request.auth.uid;
     }
     match /groups/{gid}/typing/{userId} {
